@@ -125,15 +125,30 @@ export async function playTuneNotes(notes, count, opts = {}) {
   await new Promise((r) => window.setTimeout(r, synthPlaybackDuration(notes, count, opts)));
 }
 
+function notesMelodyMatch(a, b) {
+  if (!a?.length || !b?.length || a.length !== b.length) return false;
+  return a.every((n, i) => Math.abs((n.freq ?? 0) - (b[i].freq ?? 0)) < 0.5);
+}
+
 /**
- * Prefer baked WAV clip when available.
+ * Prefer baked WAV clip when it matches the official melody; else live piano samples.
  */
 export async function playTuneRound(clip, fallbackNotes, count, opts = {}) {
-  if (clip?.audioDataUrl && clip?.notes?.length) {
-    await playClipSegment(clip.audioDataUrl, clip.notes, count, opts);
-    return;
+  const clipMatchesSong =
+    clip?.audioDataUrl &&
+    clip?.notes?.length &&
+    (!fallbackNotes?.length || notesMelodyMatch(clip.notes, fallbackNotes));
+
+  if (clipMatchesSong) {
+    try {
+      await playClipSegment(clip.audioDataUrl, clip.notes, count, opts);
+      return;
+    } catch {
+      /* fall through to live piano */
+    }
   }
-  const notes = clip?.notes?.length ? clip.notes : fallbackNotes;
+
+  const notes = fallbackNotes?.length ? fallbackNotes : clip?.notes ?? [];
   await playTuneNotes(notes, count, opts);
 }
 

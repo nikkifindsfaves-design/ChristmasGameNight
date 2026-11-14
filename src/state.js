@@ -308,6 +308,13 @@ export function resetJarRound(nightId) {
 }
 
 export function resetAllData() {
-  appState = { night: null, nights: { 1: defaultNightState(), 2: defaultNightState() } };
+  const prev = appState.nights ?? {};
+  const fresh = (nightId) => {
+    const n = defaultNightState();
+    const kept = prev[String(nightId)]?.tuneClips;
+    if (kept && Object.keys(kept).length) n.tuneClips = { ...kept };
+    return n;
+  };
+  appState = { night: null, nights: { 1: fresh(1), 2: fresh(2) } };
   save();
 }

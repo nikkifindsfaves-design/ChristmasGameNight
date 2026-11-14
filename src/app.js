@@ -33,6 +33,7 @@ import {
   migrateLegacyTuneClips,
   migrateTuneClipsAfterLastChristmasRemoval,
   migrateTuneClipsFixOneSlotOffset,
+  recoverOrphanTuneClipsFromIdb,
   resolveTuneClip,
   setTuneClip,
 } from "./tuneClips.js";
@@ -568,7 +569,7 @@ function renderHome() {
     });
   });
   root.querySelector("[data-action=reset-all]")?.addEventListener("click", () => {
-    if (confirm("Clear all player names, scores, and progress for both nights?")) {
+    if (confirm("Clear all player names, scores, and progress for both nights? Your recorded tunes are kept.")) {
       resetAllData();
       setRoute({ name: "home" });
     }
@@ -1889,6 +1890,7 @@ export function init() {
   migrateTuneClipsAfterLastChristmasRemoval()
     .then(() => migrateTuneClipsFixOneSlotOffset())
     .then(() => migrateLegacyTuneClips())
+    .then(() => recoverOrphanTuneClipsFromIdb())
     .catch(() => {});
   render();
 }

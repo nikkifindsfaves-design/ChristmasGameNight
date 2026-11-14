@@ -1,0 +1,863 @@
+{
+  "version": 1,
+  "nightId": 1,
+  "clips": {
+    "0": {
+      "file": "00-baby-it-s-cold-outside.wav",
+      "title": "Baby It's Cold Outside",
+      "notes": [
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 349.23,
+          "dur": 0.45,
+          "gap": 0.07,
+          "label": "F4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.5,
+          "gap": 0.07,
+          "label": "C5"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "G4"
+        }
+      ]
+    },
+    "1": {
+      "file": "01-the-chipmunk-song.wav",
+      "title": "The Chipmunk Song",
+      "notes": [
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "B4"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 587.33,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "D5"
+        },
+        {
+          "freq": 659.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E5"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "B4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.32,
+          "label": "G4"
+        }
+      ]
+    },
+    "2": {
+      "file": "02-blue-christmas.wav",
+      "title": "Blue Christmas",
+      "notes": [
+        {
+          "freq": 329.63,
+          "dur": 0.62,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 246.94,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B3"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 293.66,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "D4"
+        },
+        {
+          "freq": 246.94,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "B3"
+        }
+      ]
+    },
+    "3": {
+      "file": "03-mele-kalikimaka.wav",
+      "title": "Mele Kalikimaka",
+      "notes": [
+        {
+          "freq": 261.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "C4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.48,
+          "gap": 0.07,
+          "label": "C5"
+        },
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "C4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.5,
+          "gap": 0.07,
+          "label": "A4"
+        }
+      ]
+    },
+    "4": {
+      "file": "04-grandma-got-run-over-by-a-reindeer.wav",
+      "title": "Grandma Got Run Over by a Reindeer",
+      "notes": [
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "C5"
+        },
+        {
+          "freq": 587.33,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "D5"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 293.66,
+          "dur": 0.5,
+          "gap": 0.07,
+          "label": "D4"
+        }
+      ]
+    },
+    "5": {
+      "file": "05-you-re-a-mean-one-mr-grinch.wav",
+      "title": "You're a Mean One, Mr. Grinch",
+      "notes": [
+        {
+          "freq": 164.81,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "E3"
+        },
+        {
+          "freq": 174.61,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "F3"
+        },
+        {
+          "freq": 185,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "Fs3"
+        },
+        {
+          "freq": 196,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "G3"
+        },
+        {
+          "freq": 207.65,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "Gs3"
+        },
+        {
+          "freq": 220,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "A3"
+        },
+        {
+          "freq": 233.08,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "As3"
+        },
+        {
+          "freq": 246.94,
+          "dur": 0.34,
+          "gap": 0.07,
+          "label": "B3"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.45,
+          "gap": 0.07,
+          "label": "C4"
+        },
+        {
+          "freq": 0,
+          "dur": 0.15,
+          "gap": 0.05
+        }
+      ]
+    },
+    "6": {
+      "file": "06-carol-of-the-bells.wav",
+      "title": "Carol of the Bells",
+      "notes": [
+        {
+          "freq": 329.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "A4"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "B4"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "B4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.3,
+          "label": "G4"
+        }
+      ]
+    },
+    "7": {
+      "file": "07-rockin-around-the-christmas-tree.wav",
+      "title": "Rockin' Around the Christmas Tree",
+      "notes": [
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E4"
+        },
+        {
+          "freq": 293.66,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "D4"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C4"
+        },
+        {
+          "freq": 293.66,
+          "dur": 0.26,
+          "gap": 0.28,
+          "label": "D4"
+        }
+      ]
+    },
+    "8": {
+      "file": "08-i-don-t-want-a-lot-for-christmas.wav",
+      "title": "I Don't Want a Lot for Christmas",
+      "notes": [
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.48,
+          "gap": 0.07,
+          "label": "C5"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.5,
+          "gap": 0.07,
+          "label": "G4"
+        }
+      ]
+    },
+    "9": {
+      "file": "09-here-comes-santa-claus.wav",
+      "title": "Here Comes Santa Claus",
+      "notes": [
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "C4"
+        },
+        {
+          "freq": 246.94,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "B3"
+        },
+        {
+          "freq": 220,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "A3"
+        },
+        {
+          "freq": 196,
+          "dur": 0.4,
+          "gap": 0.07,
+          "label": "G3"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.52,
+          "gap": 0.07,
+          "label": "E4"
+        }
+      ]
+    },
+    "10": {
+      "file": "10-christmas-time-is-here.wav",
+      "title": "Christmas Time Is Here",
+      "notes": [
+        {
+          "freq": 246.94,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "B3"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "C4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 493.88,
+          "dur": 0.6,
+          "gap": 0.07,
+          "label": "B4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "E4"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.55,
+          "gap": 0.07,
+          "label": "C4"
+        },
+        {
+          "freq": 246.94,
+          "dur": 0.65,
+          "gap": 0.07,
+          "label": "B3"
+        }
+      ]
+    },
+    "11": {
+      "file": "11-it-s-the-most-wonderful-time-of-the-year.wav",
+      "title": "It's the Most Wonderful Time of the Year",
+      "notes": [
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 659.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E5"
+        },
+        {
+          "freq": 783.99,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G5"
+        },
+        {
+          "freq": 659.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E5"
+        },
+        {
+          "freq": 523.25,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C5"
+        },
+        {
+          "freq": 440,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E4"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.26,
+          "gap": 0.32,
+          "label": "C4"
+        }
+      ]
+    },
+    "12": {
+      "file": "12-frosty-the-snowman.wav",
+      "title": "Frosty the Snowman",
+      "notes": [
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 440,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "A4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E4"
+        },
+        {
+          "freq": 261.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "C4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "G4"
+        },
+        {
+          "freq": 329.63,
+          "dur": 0.26,
+          "gap": 0.04,
+          "label": "E4"
+        },
+        {
+          "freq": 392,
+          "dur": 0.26,
+          "gap": 0.32,
+          "label": "G4"
+        }
+      ]
+    }
+  }
+}

@@ -30,7 +30,7 @@ const P = {
 
 /** @param {keyof typeof P} pitch @param {number} [dur] @param {number} [gap] */
 function n(pitch, dur = 0.4, gap = 0.07) {
-  return { freq: P[pitch], dur, gap };
+  return { freq: P[pitch], dur, gap, label: pitch };
 }
 
 /** @param {number} dur */

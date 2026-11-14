@@ -7,7 +7,14 @@ import {
   replaceTuneClips,
   setTuneClipMeta,
 } from "./state.js";
-import { deleteTuneClipAudio, getTuneClipAudio, putTuneClipAudio } from "./tuneClipStore.js";
+import {
+  deleteTuneClipAudio,
+  getTuneClipAudio,
+  listTuneClipAudioKeys,
+  putTuneClipAudio,
+} from "./tuneClipStore.js";
+import { night1 } from "./data/night1.js";
+import { loadBundledTuneClip } from "./tuneBundled.js";
 
 export { getTuneClip, hasTuneClipAudio };
 
@@ -18,17 +25,25 @@ async function migrateLegacyClip(nightId, songIndex, clip) {
   return getTuneClip(nightId, songIndex);
 }
 
-/** Full clip with audio for playback (audio lives in IndexedDB, not localStorage). */
+/** Browser IndexedDB first, then repo files under public/tune-recordings/. */
 export async function resolveTuneClip(nightId, songIndex) {
   let clip = getTuneClip(nightId, songIndex);
-  if (!clip) return null;
-  if (clip.audioDataUrl) {
+  if (clip?.audioDataUrl) {
     clip = await migrateLegacyClip(nightId, songIndex, clip);
   }
-  if (!hasTuneClipAudio(clip)) return clip;
-  const audioDataUrl = await getTuneClipAudio(nightId, songIndex);
-  if (!audioDataUrl) return { ...clip, audioDataUrl: null };
-  return { ...clip, audioDataUrl };
+  if (clip && hasTuneClipAudio(clip)) {
+    const audioDataUrl = await getTuneClipAudio(nightId, songIndex);
+    if (audioDataUrl) return { ...clip, audioDataUrl };
+  }
+
+  const orphanAudio = await getTuneClipAudio(nightId, songIndex);
+  if (orphanAudio) {
+    const song = NIGHT_TUNE_SONGS[nightId]?.[songIndex];
+    const notes = clip?.notes?.length ? clip.notes : (song?.notes ?? []);
+    if (notes.length) return { notes, audioDataUrl: orphanAudio, hasAudio: true };
+  }
+
+  return loadBundledTuneClip(nightId, songIndex);
 }
 
 export async function setTuneClip(nightId, songIndex, clip) {
@@ -104,6 +119,38 @@ export async function migrateTuneClipsFixOneSlotOffset() {
 }
 
 /** Move legacy WAV data URLs out of localStorage into IndexedDB. */
+const NIGHT_TUNE_SONGS = { 1: night1.tuneSongs ?? [] };
+
+/**
+ * Re-link IndexedDB audio after "Reset all" cleared localStorage clip metadata.
+ * Timing uses the built-in song note list when custom recorder timing was lost.
+ */
+export async function recoverOrphanTuneClipsFromIdb() {
+  let keys = [];
+  try {
+    keys = await listTuneClipAudioKeys();
+  } catch {
+    return 0;
+  }
+  let recovered = 0;
+  for (const key of keys) {
+    const m = key.match(/^(\d+)-(\d+)$/);
+    if (!m) continue;
+    const nightId = Number(m[1]);
+    const songIndex = Number(m[2]);
+    const existing = getTuneClip(nightId, songIndex);
+    if (existing?.hasAudio) continue;
+    const audio = await getTuneClipAudio(nightId, songIndex);
+    if (!audio) continue;
+    const song = NIGHT_TUNE_SONGS[nightId]?.[songIndex];
+    const notes = song?.notes;
+    if (!notes?.length) continue;
+    setTuneClipMeta(nightId, songIndex, notes);
+    recovered += 1;
+  }
+  return recovered;
+}
+
 export async function migrateLegacyTuneClips() {
   const { nights } = getState();
   for (const [nightKey, night] of Object.entries(nights ?? {})) {

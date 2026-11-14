@@ -83,3 +83,22 @@ export function getTuneClipAudio(nightId, songIndex) {
 export function deleteTuneClipAudio(nightId, songIndex) {
   return idbDelete(clipKey(nightId, songIndex));
 }
+
+/** All stored clip keys (e.g. "1-0") — audio often survives after localStorage reset. */
+export function listTuneClipAudioKeys() {
+  return openDb().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const req = tx.objectStore(STORE).getAllKeys();
+        req.onsuccess = () => {
+          db.close();
+          resolve(req.result.map(String));
+        };
+        req.onerror = () => {
+          db.close();
+          reject(req.error);
+        };
+      })
+  );
+}
