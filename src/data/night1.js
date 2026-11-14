@@ -1,3 +1,4 @@
+import { SMITH_AUCTION_ITEMS } from "./auctionItemsSmith.js";
 import { SMITH_TUNE_SONGS } from "./tuneSongsSmith.js";
 
 export const night1 = {
@@ -18,6 +19,8 @@ export const night1 = {
     { id: "tune", name: "Name That Tune", icon: "🎵" },
     { id: "placeholder", name: "Headbandz - Characters", icon: "🎁" },
   ],
+  auctionGiftCount: 26,
+  auctionItems: SMITH_AUCTION_ITEMS,
   trivia: [
     {
       question: "Unscramble NETILS.",

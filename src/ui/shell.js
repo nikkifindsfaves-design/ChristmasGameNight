@@ -45,6 +45,7 @@ export function shell(
     layoutClass = "",
     hideTopbar = false,
     showHomeButton = false,
+    showAuctionButton = false,
     scoreboardOptions = {},
   } = {}
 ) {
@@ -84,7 +85,13 @@ export function shell(
       </header>`
       }
       <div class="layout${layoutClass ? ` ${layoutClass}` : ""}">
-        <main class="main">${bodyHtml}</main>
+        <main class="main">
+        ${
+          festive && showAuctionButton && layoutClass.includes("layout--games")
+            ? `<button type="button" class="festive-auction btn btn--ghost" data-action="go-auction">Auction</button>`
+            : ""
+        }
+        ${bodyHtml}</main>
         ${
           getState().night
             ? scoreboardHtml({
@@ -101,11 +108,18 @@ export function shell(
 export function decorateFestiveShell(root) {
   fillHomeSparkles(root);
   bindGoHome(root);
+  bindGoAuction(root);
 }
 
 function bindGoHome(root) {
   root.querySelector("[data-action=go-home]")?.addEventListener("click", () => {
     clearNightSelection();
     setRoute({ name: "home" });
+  });
+}
+
+function bindGoAuction(root) {
+  root.querySelector("[data-action=go-auction]")?.addEventListener("click", () => {
+    setRoute({ name: "auction" });
   });
 }

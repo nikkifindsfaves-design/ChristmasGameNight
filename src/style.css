@@ -206,6 +206,11 @@ body {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.festive-auction:hover {
+  border-color: rgba(244, 193, 79, 0.65);
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .home-hero {
   text-align: center;
   margin: 0 0 clamp(1.75rem, 4vh, 3rem);
@@ -325,7 +330,7 @@ body {
 
 .layout--trivia {
   grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
-  align-items: start;
+  align-items: stretch;
 }
 
 .layout--trivia .main {
@@ -338,6 +343,15 @@ body {
   width: 100%;
   max-width: 260px;
   padding: 0.85rem 0.75rem 0.45rem;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: min(72vh, 640px);
+  box-sizing: border-box;
+}
+
+.layout--trivia .scoreboard .score-list {
+  flex: 1 1 auto;
 }
 
 .layout--trivia .scoreboard__title {
@@ -376,6 +390,7 @@ body {
 
   .layout--trivia .scoreboard {
     max-width: none;
+    min-height: 0;
   }
 }
 
@@ -415,12 +430,23 @@ body {
 }
 
 .layout--games .main {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   min-height: min(72vh, 660px);
   padding-top: clamp(3.5rem, 9vh, 4.5rem);
   padding-bottom: 0.5rem;
+}
+
+.layout--games .festive-auction {
+  position: absolute;
+  top: 0.25rem;
+  right: 0;
+  z-index: 2;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.6rem;
+  border-color: rgba(255, 220, 150, 0.35);
 }
 
 .card-grid--menu .card--game {
@@ -837,6 +863,235 @@ body {
   font-size: 0.9rem;
   font-weight: 700;
   padding: 0.45rem 0.95rem;
+}
+
+.auction-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: min(58vh, 520px);
+}
+
+.auction-hero__start {
+  margin-top: auto;
+  align-self: flex-end;
+}
+
+.trivia-card--focus.auction-hero--intro {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(1.75rem, 4vh, 2.75rem);
+  padding: clamp(2rem, 5vw, 3.25rem);
+}
+
+.auction-hero--intro .auction-intro {
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: 20em;
+  margin: 0 auto;
+  text-align: center;
+  font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+  line-height: 1.22;
+}
+
+.trivia-card--focus.auction-hero--intro .auction-start-btn {
+  align-self: center;
+  margin-top: 0;
+  font-size: clamp(1.05rem, 2.1vw, 1.35rem);
+  font-weight: 700;
+  padding: 0.9rem 2.65rem;
+}
+
+.auction-card__item-num {
+  margin: 0 0 0.65rem;
+  align-self: flex-start;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+
+.layout--trivia .auction-stage {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: min(58vh, 520px);
+  min-width: 0;
+  gap: 0.55rem;
+}
+
+.auction-presents {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  width: 100%;
+  padding: clamp(0.5rem, 1.1vw, 0.7rem) clamp(0.45rem, 1vw, 0.65rem);
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 26, 20, 0.94);
+  box-shadow: var(--shadow);
+}
+
+.auction-presents__gifts {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(1px, 0.25vw, 4px);
+  width: 100%;
+  min-width: 0;
+}
+
+.auction-presents__count {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.auction-present {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: clamp(22px, 5.5vh, 46px);
+}
+
+.auction-present__img {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.auction-present--current .auction-present__img {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 6px rgba(244, 193, 79, 0.85));
+}
+
+.auction-present--open .auction-present__img {
+  height: 108%;
+  max-height: clamp(24px, 5.8vh, 50px);
+}
+
+.trivia-card--focus.auction-card,
+.trivia-card.auction-card--done {
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.trivia-card--focus.auction-card:has(.btn--reveal) .trivia-q,
+.trivia-card--focus.auction-card:has(.auction-settle-hint) .trivia-q {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.auction-card .auction-clue {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.auction-card--done {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.auction-card__foot {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(0.55rem, 1.5vw, 0.85rem);
+  margin-top: auto;
+  width: 100%;
+  min-height: 3.1rem;
+}
+
+.auction-bids {
+  flex: 1;
+  display: flex;
+  gap: clamp(0.45rem, 1.2vw, 0.65rem);
+  margin: 0;
+  min-width: 0;
+}
+
+.auction-bid-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 26, 20, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  text-align: center;
+  min-height: 100%;
+}
+
+.auction-bid-box__label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  opacity: 0.88;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.auction-bid-box__amount {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 800;
+  color: #ffe6a8;
+  line-height: 1.15;
+}
+
+.auction-card__foot .btn--reveal {
+  align-self: stretch;
+  margin-top: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.auction-card--settle .auction-card__foot {
+  margin-bottom: 0.75rem;
+}
+
+.auction-settle-hint {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(42, 32, 8, 0.92);
+  border: 2px solid rgba(244, 193, 79, 0.45);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  width: 100%;
 }
 
 .panel {
@@ -1676,6 +1931,52 @@ body {
 .jar-how-many,
 .jar-again {
   margin-top: 1.35rem;
+}
+
+.auction-settle-form {
+  margin: 0 0 0.75rem;
+  padding: 0.65rem 0.55rem;
+  border-radius: 12px;
+  background: rgba(42, 32, 8, 0.65);
+  border: 2px solid rgba(244, 193, 79, 0.35);
+}
+
+.auction-settle-form__title {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.auction-settle-field {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.auction-settle-field:last-child {
+  margin-bottom: 0;
+}
+
+.auction-settle-field__label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.auction-settle-field__select,
+.auction-settle-field__input {
+  width: 100%;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.4rem 0.45rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 26, 20, 0.95);
+  color: var(--snow);
 }
 
 .jar-picks {

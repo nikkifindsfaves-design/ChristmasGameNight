@@ -5,6 +5,7 @@ let triviaRevealed = false;
 /** @type {Set<string>} */
 let triviaAwarded = new Set();
 let jarAnimating = false;
+let auctionAwaitingSettlement = false;
 
 export function isCashBoardEditing() {
   return cashBoardEditing;
@@ -53,4 +54,16 @@ export function isJarAnimating() {
 
 export function setJarAnimating(value) {
   jarAnimating = value;
+}
+
+export function isAuctionAwaitingSettlement() {
+  return auctionAwaitingSettlement;
+}
+
+export function setAuctionAwaitingSettlement(value) {
+  auctionAwaitingSettlement = value;
+}
+
+export function clearAuctionSession() {
+  auctionAwaitingSettlement = false;
 }

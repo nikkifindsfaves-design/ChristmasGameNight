@@ -1,3 +1,5 @@
+import { KUSTANBORTER_AUCTION_ITEMS } from "./auctionItemsKustanborter.js";
+
 export const night2 = {
   id: 2,
   label: "The Kustanborter Kringle Klash",
@@ -29,6 +31,8 @@ export const night2 = {
     { id: "pictionary", name: "Christmas Pictionary", icon: "🎨" },
     { id: "placeholder", name: "Headbandz - Christmas Tunes", icon: "🎁" },
   ],
+  auctionGiftCount: 25,
+  auctionItems: KUSTANBORTER_AUCTION_ITEMS,
   trivia: [
     {
       question:

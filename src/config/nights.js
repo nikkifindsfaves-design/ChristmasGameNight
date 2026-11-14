@@ -37,3 +37,7 @@ export function nightConfig() {
 export function tuneSongsList() {
   return nightConfig()?.tuneSongs ?? [];
 }
+
+export function auctionItemsList() {
+  return nightConfig()?.auctionItems ?? [];
+}

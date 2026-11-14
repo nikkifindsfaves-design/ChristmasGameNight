@@ -39,6 +39,7 @@ export function render() {
         layoutClass: "layout--games",
         hideTopbar: true,
         showHomeButton: true,
+        showAuctionButton: true,
       }
     )}
   `);

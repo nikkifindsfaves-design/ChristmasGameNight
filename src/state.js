@@ -27,6 +27,8 @@ const defaultNightState = () => ({
   tuneNotesRevealed: 0,
   tuneClips: {},
   tuneTeamPoints: defaultTuneTeamPoints(),
+  auctionStarted: false,
+  auctionItemIndex: 0,
 });
 
 function loadAll() {
@@ -81,6 +83,8 @@ function ensureNight(nightId) {
   if (night.tuneNotesRevealed === undefined) night.tuneNotesRevealed = 0;
   if (!night.tuneClips) night.tuneClips = {};
   if (!night.tuneTeamPoints) night.tuneTeamPoints = defaultTuneTeamPoints();
+  if (night.auctionStarted === undefined) night.auctionStarted = false;
+  if (night.auctionItemIndex === undefined) night.auctionItemIndex = 0;
   return night;
 }
 
@@ -124,6 +128,39 @@ export function clearNightRoster(nightId) {
   night.jarCount = null;
   night.jarRevealed = false;
   night.jarWinners = defaultJarWinners();
+  night.auctionStarted = false;
+  night.auctionItemIndex = 0;
+  save();
+}
+
+export function getAuctionState(nightId) {
+  const night = ensureNight(nightId);
+  return {
+    started: Boolean(night.auctionStarted),
+    itemIndex: night.auctionItemIndex ?? 0,
+  };
+}
+
+export function startAuction(nightId) {
+  const night = ensureNight(nightId);
+  night.auctionStarted = true;
+  night.auctionItemIndex = 0;
+  save();
+}
+
+/** @returns {boolean} true if another item remains */
+export function advanceAuctionItem(nightId, itemCount) {
+  const night = ensureNight(nightId);
+  const next = (night.auctionItemIndex ?? 0) + 1;
+  night.auctionItemIndex = next;
+  save();
+  return next < itemCount;
+}
+
+export function resetAuctionRound(nightId) {
+  const night = ensureNight(nightId);
+  night.auctionStarted = false;
+  night.auctionItemIndex = 0;
   save();
 }
 
@@ -135,6 +172,18 @@ export function setPlayerScores(nightId, amountsByName) {
     night.scores[name] = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
   }
   save();
+}
+
+/** Deduct a winning auction bid from one player. Returns false if invalid. */
+export function applyAuctionWin(nightId, playerName, bidAmount) {
+  const night = ensureNight(nightId);
+  const key = night.players.find((p) => p === playerName);
+  if (!key || !(key in night.scores)) return false;
+  const deduct = Math.round(Number(bidAmount));
+  if (!Number.isFinite(deduct) || deduct <= 0) return false;
+  night.scores[key] = Math.max(0, (night.scores[key] ?? 0) - deduct);
+  save();
+  return true;
 }
 
 export function getTriviaIndex(nightId) {

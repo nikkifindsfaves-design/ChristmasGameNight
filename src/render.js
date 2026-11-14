@@ -20,6 +20,7 @@ const lazyRoutes = {
   tune: () => import("./pages/tune/index.js"),
   pictionary: () => import("./pages/pictionary.js"),
   stub: () => import("./pages/stub.js"),
+  auction: () => import("./pages/auction.js"),
 };
 
 /** @type {Map<string, { render: () => HTMLElement }>} */

@@ -1,4 +1,4 @@
-import{n as A,g as R,a as T,b as y,e as k,s as C,f as $,c as v,r as n,h as u,d as h,i as S,j as x,k as p,l as E,m,o as L,p as _,R as f,q as g}from"./index-CIh_2T2_.js";function I(){var l,d;const b=A(),{night:t}=R();T();const s=y(t),i=b.trivia,c=i[s],w=s>=i.length-1,o=_(),q=m(),e=k(`
+import{n as A,g as R,a as T,b as y,e as k,s as C,f as $,c as v,r as n,h as u,d as h,i as S,j as x,k as p,l as E,m,o as L,p as _,R as f,q as g}from"./index-DMQ46URs.js";function I(){var l,d;const b=A(),{night:t}=R();T();const s=y(t),i=b.trivia,c=i[s],w=s>=i.length-1,o=_(),q=m(),e=k(`
     ${C("Christmas Trivia",`
       <div class="trivia-meta">
         <span class="pill">Question ${s+1} of ${i.length}</span>

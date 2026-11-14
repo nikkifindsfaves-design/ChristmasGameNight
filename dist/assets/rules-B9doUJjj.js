@@ -1,4 +1,4 @@
-import{c as a,f as n}from"./index-CIh_2T2_.js";function i(u,s){return s!=null&&s.length?`
+import{c as a,f as n}from"./index-DMQ46URs.js";function i(u,s){return s!=null&&s.length?`
         <div class="stub-payouts">
           <h3 class="stub-payouts__title">${a(u)}</h3>
           <ul class="stub-payouts__list">

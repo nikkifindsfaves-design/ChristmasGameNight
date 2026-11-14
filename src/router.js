@@ -1,5 +1,5 @@
 import { clearNightSelection, getState } from "./state.js";
-import { resetTriviaSession } from "./session.js";
+import { clearAuctionSession, resetTriviaSession, setCashBoardEditing } from "./session.js";
 import { requestRender } from "./renderLoop.js";
 
 let route = { name: "home" };
@@ -50,8 +50,13 @@ export function historyBack() {
     route.name === "stub" ||
     route.name === "jar" ||
     route.name === "tune" ||
-    route.name === "pictionary"
+    route.name === "pictionary" ||
+    route.name === "auction"
   ) {
+    if (route.name === "auction") {
+      clearAuctionSession();
+      setCashBoardEditing(false);
+    }
     setRoute({ name: "menu" });
   }
 }
