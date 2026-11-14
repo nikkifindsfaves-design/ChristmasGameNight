@@ -8,6 +8,8 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { buildNoteCueTimes } from "../src/tuneCueTimes.js";
+import { detectNoteCuesInWav } from "./wavNoteCues.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -26,6 +28,14 @@ function findExportJson() {
 }
 
 const inPath = findExportJson();
+
+function wavDurationSeconds(filePath) {
+  const b = fs.readFileSync(filePath);
+  const sampleRate = b.readUInt32LE(24);
+  const dataSize = b.readUInt32LE(40);
+  const channels = b.readUInt16LE(22) || 2;
+  return dataSize / (sampleRate * channels);
+}
 
 function dataUrlToBuffer(dataUrl) {
   const m = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/s);
@@ -55,10 +65,18 @@ for (const [nightId, clips] of Object.entries(nights)) {
     const base = `${idx}-${clip.slug || clip.songIndex}.wav`;
     const wavPath = path.join(outDir, base);
     fs.writeFileSync(wavPath, dataUrlToBuffer(clip.audioDataUrl));
+    const wavDur = wavDurationSeconds(wavPath);
+    const detected = detectNoteCuesInWav(wavPath, clip.notes.length);
+    const { noteStarts, noteEnds } =
+      detected.noteStarts.length >= Math.min(clip.notes.length, 5)
+        ? detected
+        : buildNoteCueTimes(clip.notes);
     manifest.clips[String(clip.songIndex)] = {
       file: base,
       title: clip.title,
       notes: clip.notes,
+      noteStarts: noteStarts.map((t) => Math.round(t * 1000) / 1000),
+      noteEnds: noteEnds.map((t) => Math.round(t * 1000) / 1000),
     };
     console.log(`Wrote ${path.relative(root, wavPath)}`);
   }

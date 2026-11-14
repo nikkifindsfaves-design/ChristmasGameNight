@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "fetch-piano-samples": "node scripts/fetch-piano-samples.mjs",
-    "extract-tune-clips": "node scripts/extract-tune-clips.mjs"
+    "extract-tune-clips": "node scripts/extract-tune-clips.mjs",
+    "rebuild-manifest-cues": "node scripts/rebuild-manifest-cues.mjs"
   },
   "devDependencies": {
     "vite": "^6.0.0"

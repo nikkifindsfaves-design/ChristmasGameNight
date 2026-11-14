@@ -278,9 +278,9 @@ export function hasTuneClipAudio(clip) {
   return Boolean(clip?.hasAudio || clip?.audioDataUrl);
 }
 
-export function setTuneClipMeta(nightId, songIndex, notes) {
+export function setTuneClipMeta(nightId, songIndex, notes, cues = null) {
   const night = ensureNight(nightId);
-  night.tuneClips[String(songIndex)] = {
+  const entry = {
     notes: notes.map(({ freq, dur, gap, label }) => ({
       freq,
       dur,
@@ -289,6 +289,11 @@ export function setTuneClipMeta(nightId, songIndex, notes) {
     })),
     hasAudio: true,
   };
+  if (cues?.noteStarts?.length === notes.length && cues?.noteEnds?.length === notes.length) {
+    entry.noteStarts = cues.noteStarts;
+    entry.noteEnds = cues.noteEnds;
+  }
+  night.tuneClips[String(songIndex)] = entry;
   save();
 }
 

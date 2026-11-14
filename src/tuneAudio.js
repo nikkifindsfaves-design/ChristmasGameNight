@@ -1,5 +1,6 @@
 import { schedulePianoNote } from "./tunePiano.js";
 import { preloadSamplesForNotes } from "./tuneSamplePiano.js";
+import { buildNoteCueTimes, boundsFromCueTimes, normalizeNoteCount } from "./tuneCueTimes.js";
 
 let audioCtx = null;
 let activeClipSource = null;
@@ -28,42 +29,37 @@ export function stopClipPlayback() {
   }
 }
 
-async function decodeClipBuffer(dataUrl) {
-  if (decodedClipCache.has(dataUrl)) return decodedClipCache.get(dataUrl);
-  const res = await fetch(dataUrl);
+async function decodeClipBuffer(audioSrc) {
+  const cacheKey = audioSrc;
+  if (decodedClipCache.has(cacheKey)) return decodedClipCache.get(cacheKey);
+  const res = await fetch(audioSrc);
   const ab = await res.arrayBuffer();
   const ctx = getCtx();
   const buffer = await ctx.decodeAudioData(ab);
-  decodedClipCache.set(dataUrl, buffer);
+  decodedClipCache.set(cacheKey, buffer);
   return buffer;
 }
 
-function clipSegmentBounds(notes, count, { onlyLatest = false } = {}) {
-  const total = Math.min(Math.max(1, count), notes.length, 10);
-  const slice = notes.slice(0, total);
-  const segLen = (n) => n.dur + (n.gap ?? 0.07);
-
-  let start = 0;
-  let end = 0;
-  if (onlyLatest && total > 0) {
-    for (let i = 0; i < total - 1; i++) end += segLen(slice[i]);
-    start = end;
-    end += segLen(slice[total - 1]);
-  } else {
-    end = slice.reduce((s, n) => s + segLen(n), 0);
+function clipCues(clipMeta, notes, bufferDuration) {
+  if (
+    clipMeta?.noteStarts?.length === notes.length &&
+    clipMeta?.noteEnds?.length === notes.length
+  ) {
+    return { noteStarts: clipMeta.noteStarts, noteEnds: clipMeta.noteEnds };
   }
-  return { start, duration: Math.max(0.05, end - start), bufferEnd: end };
+  return buildNoteCueTimes(notes);
 }
 
-async function playClipSegment(dataUrl, notes, count, opts = {}) {
+async function playClipSegment(audioSrc, notes, count, opts = {}, clipMeta = {}) {
   stopClipPlayback();
   await resumeTuneAudio();
-  const ctx = getCtx();
-  const buffer = await decodeClipBuffer(dataUrl);
-  const { start, duration, bufferEnd } = clipSegmentBounds(notes, count, opts);
+  const buffer = await decodeClipBuffer(audioSrc);
+  const cues = clipCues(clipMeta, notes, buffer.duration);
+  const { start, duration, bufferEnd } = boundsFromCueTimes(cues, count, opts);
   const playDuration = Math.min(duration, Math.max(0.05, buffer.duration - start));
   const safetyMs = Math.max(playDuration, bufferEnd - start) * 1000 + 250;
 
+  const ctx = getCtx();
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.connect(ctx.destination);
@@ -125,23 +121,16 @@ export async function playTuneNotes(notes, count, opts = {}) {
   await new Promise((r) => window.setTimeout(r, synthPlaybackDuration(notes, count, opts)));
 }
 
-function notesMelodyMatch(a, b) {
-  if (!a?.length || !b?.length || a.length !== b.length) return false;
-  return a.every((n, i) => Math.abs((n.freq ?? 0) - (b[i].freq ?? 0)) < 0.5);
-}
-
 /**
- * Prefer baked WAV clip when it matches the official melody; else live piano samples.
+ * Prefer saved/bundled WAV when available; otherwise live piano from the song data.
  */
 export async function playTuneRound(clip, fallbackNotes, count, opts = {}) {
-  const clipMatchesSong =
-    clip?.audioDataUrl &&
-    clip?.notes?.length &&
-    (!fallbackNotes?.length || notesMelodyMatch(clip.notes, fallbackNotes));
+  const noteCount = normalizeNoteCount(count);
+  const audioSrc = clip?.audioUrl || clip?.audioDataUrl;
 
-  if (clipMatchesSong) {
+  if (audioSrc && clip?.notes?.length) {
     try {
-      await playClipSegment(clip.audioDataUrl, clip.notes, count, opts);
+      await playClipSegment(audioSrc, clip.notes, noteCount, opts, clip);
       return;
     } catch {
       /* fall through to live piano */
@@ -149,10 +138,19 @@ export async function playTuneRound(clip, fallbackNotes, count, opts = {}) {
   }
 
   const notes = fallbackNotes?.length ? fallbackNotes : clip?.notes ?? [];
-  await playTuneNotes(notes, count, opts);
+  await playTuneNotes(notes, noteCount, opts);
 }
 
+const TUNE_CASH_BY_NOTES = {
+  1: 150,
+  2: 125,
+  3: 100,
+  4: 75,
+  5: 50,
+};
+
 export function cashForNotesPlayed(notesPlayed) {
-  const n = Math.max(1, Math.min(10, notesPlayed));
-  return 11 - n;
+  const n = Math.max(1, Math.min(10, Math.floor(notesPlayed)));
+  if (n >= 6) return 25;
+  return TUNE_CASH_BY_NOTES[n];
 }

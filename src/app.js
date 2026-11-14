@@ -38,6 +38,7 @@ import {
   setTuneClip,
 } from "./tuneClips.js";
 import { playTuneRound, cashForNotesPlayed, resumeTuneAudio } from "./tuneAudio.js";
+import { buildNoteCueTimes } from "./tuneCueTimes.js";
 import { parseNoteTokens, notesToText, applyRhythmFromHolds, freqToNoteName } from "./tuneNotes.js";
 import { renderNotesToDataUrl } from "./tuneWav.js";
 
@@ -1198,14 +1199,11 @@ function renderTunePlay() {
             </div>
           </label>
           <div class="tune-play__row tune-play__extras">
-            <button type="button" class="btn btn--secondary" data-action="tune-plus" ${notesRevealed >= 10 ? "disabled" : ""}>
-              +1 note
-            </button>
             <button type="button" class="btn btn--ghost" data-action="tune-replay" ${notesRevealed < 1 ? "disabled" : ""}>
               Replay notes
             </button>
           </div>
-          <p class="muted tune-play__help">After a wrong guess, tap <strong>+1 note</strong> for the other team, then replay if needed. Award the winner on the <strong>Christmas Cash</strong> panel.</p>
+          <p class="muted tune-play__help">After a wrong guess, bump the note count with the arrows, tap <strong>Play</strong> (or <strong>Replay notes</strong>), then award the winner on the <strong>Christmas Cash</strong> panel.</p>
         </div>
         <div class="tune-skip">
           <button type="button" class="btn btn--ghost" data-action="tune-skip">Skip song (no points)</button>
@@ -1254,16 +1252,6 @@ function renderTunePlay() {
       if (btn) btn.disabled = false;
       render();
     }
-  });
-
-  root.querySelector("[data-action=tune-plus]")?.addEventListener("click", async () => {
-    if (!currentSong) return;
-    const next = Math.min(10, notesRevealed + 1 || 1);
-    setTuneNotesRevealed(night, next);
-    const input = root.querySelector("[data-tune-count]");
-    if (input) input.value = String(next);
-    await playTuneNotesOnce(next, { onlyLatest: true });
-    render();
   });
 
   root.querySelector("[data-action=tune-replay]")?.addEventListener("click", async () => {
@@ -1504,7 +1492,8 @@ function renderTuneRecord() {
     if (btn) btn.disabled = true;
     try {
       const audioDataUrl = await renderNotesToDataUrl(notes);
-      tuneRecordPendingClip = { notes, audioDataUrl };
+      const cues = buildNoteCueTimes(notes);
+      tuneRecordPendingClip = { notes, audioDataUrl, ...cues };
       await playTuneRound(tuneRecordPendingClip, notes, Math.min(10, notes.length));
       render();
     } catch {
@@ -1530,7 +1519,8 @@ function renderTuneRecord() {
       const notes = applyRhythmFromHolds(tuneRecordDraftNotes, tuneRecordHolds);
       try {
         const audioDataUrl = await renderNotesToDataUrl(notes);
-        clip = { notes, audioDataUrl };
+        const cues = buildNoteCueTimes(notes);
+        clip = { notes, audioDataUrl, ...cues };
         tuneRecordPendingClip = clip;
       } catch {
         alert("Could not bake the clip.");

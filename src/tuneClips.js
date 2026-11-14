@@ -15,6 +15,7 @@ import {
 } from "./tuneClipStore.js";
 import { night1 } from "./data/night1.js";
 import { loadBundledTuneClip } from "./tuneBundled.js";
+import { buildNoteCueTimes } from "./tuneCueTimes.js";
 
 export { getTuneClip, hasTuneClipAudio };
 
@@ -25,8 +26,11 @@ async function migrateLegacyClip(nightId, songIndex, clip) {
   return getTuneClip(nightId, songIndex);
 }
 
-/** Browser IndexedDB first, then repo files under public/tune-recordings/. */
+/** Repo recordings win over browser IndexedDB (avoids stale/wrong clips). */
 export async function resolveTuneClip(nightId, songIndex) {
+  const bundled = await loadBundledTuneClip(nightId, songIndex);
+  if (bundled?.audioUrl || bundled?.audioDataUrl) return bundled;
+
   let clip = getTuneClip(nightId, songIndex);
   if (clip?.audioDataUrl) {
     clip = await migrateLegacyClip(nightId, songIndex, clip);
@@ -43,12 +47,16 @@ export async function resolveTuneClip(nightId, songIndex) {
     if (notes.length) return { notes, audioDataUrl: orphanAudio, hasAudio: true };
   }
 
-  return loadBundledTuneClip(nightId, songIndex);
+  return null;
 }
 
 export async function setTuneClip(nightId, songIndex, clip) {
   await putTuneClipAudio(nightId, songIndex, clip.audioDataUrl);
-  setTuneClipMeta(nightId, songIndex, clip.notes);
+  const cues =
+    clip.noteStarts?.length === clip.notes.length && clip.noteEnds?.length === clip.notes.length
+      ? { noteStarts: clip.noteStarts, noteEnds: clip.noteEnds }
+      : buildNoteCueTimes(clip.notes);
+  setTuneClipMeta(nightId, songIndex, clip.notes, cues);
 }
 
 export async function clearTuneClip(nightId, songIndex) {
