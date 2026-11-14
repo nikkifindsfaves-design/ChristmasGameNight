@@ -1,0 +1,313 @@
+const STORAGE_KEY = "christmasgamenight-v1";
+
+export const STARTING_CASH = 500;
+
+export const REWARDS = {
+  triviaCorrect: 50,
+  jarPlace1: 500,
+  jarPlace2: 300,
+  jarPlace3: 150,
+};
+
+const defaultJarWinners = () => ({ 1: null, 2: null, 3: null });
+
+const defaultTuneTeams = () => ({ team1: [], team2: [] });
+
+const defaultTuneTeamPoints = () => ({ team1: 0, team2: 0 });
+
+const defaultNightState = () => ({
+  players: [],
+  scores: {},
+  triviaIndex: 0,
+  jarCount: null,
+  jarRevealed: false,
+  jarWinners: defaultJarWinners(),
+  tuneTeams: defaultTuneTeams(),
+  tuneSongIndex: 0,
+  tuneNotesRevealed: 0,
+  tuneClips: {},
+  tuneTeamPoints: defaultTuneTeamPoints(),
+});
+
+function loadAll() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { night: null, nights: { 1: defaultNightState(), 2: defaultNightState() } };
+    return JSON.parse(raw);
+  } catch {
+    return { night: null, nights: { 1: defaultNightState(), 2: defaultNightState() } };
+  }
+}
+
+let appState = loadAll();
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch {
+    throw new Error("STORAGE_FULL");
+  }
+}
+
+export function getState() {
+  return appState;
+}
+
+export function setNight(nightId) {
+  appState.night = nightId;
+  save();
+}
+
+export function clearNightSelection() {
+  appState.night = null;
+  save();
+}
+
+export function getNightData() {
+  const id = appState.night;
+  if (!id) return null;
+  return appState.nights[String(id)] ?? defaultNightState();
+}
+
+function ensureNight(nightId) {
+  const key = String(nightId);
+  if (!appState.nights[key]) appState.nights[key] = defaultNightState();
+  const night = appState.nights[key];
+  if (night.jarCount === undefined) night.jarCount = null;
+  if (night.jarRevealed === undefined) night.jarRevealed = false;
+  if (!night.jarWinners) night.jarWinners = defaultJarWinners();
+  if (!night.tuneTeams) night.tuneTeams = defaultTuneTeams();
+  if (night.tuneSongIndex === undefined) night.tuneSongIndex = 0;
+  if (night.tuneNotesRevealed === undefined) night.tuneNotesRevealed = 0;
+  if (!night.tuneClips) night.tuneClips = {};
+  if (!night.tuneTeamPoints) night.tuneTeamPoints = defaultTuneTeamPoints();
+  return night;
+}
+
+export function setPlayers(nightId, names) {
+  const night = ensureNight(nightId);
+  const trimmed = names.map((n) => n.trim()).filter(Boolean);
+  night.players = trimmed;
+  const nextScores = {};
+  for (const name of trimmed) {
+    nextScores[name] = night.scores[name] ?? STARTING_CASH;
+  }
+  night.scores = nextScores;
+  save();
+}
+
+export function addCash(nightId, playerName, amount) {
+  const night = ensureNight(nightId);
+  if (!(playerName in night.scores)) return;
+  night.scores[playerName] += amount;
+  save();
+}
+
+export function clearNightScores(nightId) {
+  const night = ensureNight(nightId);
+  for (const name of night.players) {
+    night.scores[name] = STARTING_CASH;
+  }
+  save();
+}
+
+/** Remove every player and zero the scoreboard for this night. */
+export function clearNightRoster(nightId) {
+  const night = ensureNight(nightId);
+  night.players = [];
+  night.scores = {};
+  night.triviaIndex = 0;
+  night.tuneTeams = defaultTuneTeams();
+  night.tuneSongIndex = 0;
+  night.tuneNotesRevealed = 0;
+  night.tuneTeamPoints = defaultTuneTeamPoints();
+  night.jarCount = null;
+  night.jarRevealed = false;
+  night.jarWinners = defaultJarWinners();
+  save();
+}
+
+export function setPlayerScores(nightId, amountsByName) {
+  const night = ensureNight(nightId);
+  for (const [name, raw] of Object.entries(amountsByName)) {
+    if (!(name in night.scores)) continue;
+    const n = Number(raw);
+    night.scores[name] = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+  }
+  save();
+}
+
+export function getTriviaIndex(nightId) {
+  return ensureNight(nightId).triviaIndex;
+}
+
+export function setTriviaIndex(nightId, index) {
+  ensureNight(nightId).triviaIndex = index;
+  save();
+}
+
+export function getJarNightState(nightId) {
+  const night = ensureNight(nightId);
+  return {
+    count: night.jarCount,
+    revealed: Boolean(night.jarRevealed),
+    winners: { ...defaultJarWinners(), ...night.jarWinners },
+  };
+}
+
+export function setJarCount(nightId, count) {
+  const night = ensureNight(nightId);
+  night.jarCount = count;
+  night.jarRevealed = true;
+  save();
+}
+
+export function setJarWinner(nightId, place, playerName) {
+  const night = ensureNight(nightId);
+  night.jarWinners[String(place)] = playerName;
+  save();
+}
+
+export function clearJarWinners(nightId) {
+  const night = ensureNight(nightId);
+  night.jarWinners = defaultJarWinners();
+  save();
+}
+
+export function getTuneTeams(nightId) {
+  const night = ensureNight(nightId);
+  const teams = night.tuneTeams ?? defaultTuneTeams();
+  return {
+    team1: [...(teams.team1 ?? [])],
+    team2: [...(teams.team2 ?? [])],
+  };
+}
+
+export function setTuneTeams(nightId, team1, team2) {
+  const night = ensureNight(nightId);
+  night.tuneTeams = {
+    team1: [...team1],
+    team2: [...team2],
+  };
+  save();
+}
+
+export function getTuneRound(nightId) {
+  const night = ensureNight(nightId);
+  return {
+    songIndex: night.tuneSongIndex ?? 0,
+    notesRevealed: night.tuneNotesRevealed ?? 0,
+  };
+}
+
+export function setTuneNotesRevealed(nightId, count) {
+  ensureNight(nightId).tuneNotesRevealed = Math.max(0, Math.min(10, count));
+  save();
+}
+
+export function setTuneSongIndex(nightId, index) {
+  ensureNight(nightId).tuneSongIndex = Math.max(0, index);
+  save();
+}
+
+export function resetTuneSongRound(nightId) {
+  const night = ensureNight(nightId);
+  night.tuneNotesRevealed = 0;
+  save();
+}
+
+export function advanceTuneSong(nightId) {
+  const night = ensureNight(nightId);
+  night.tuneSongIndex = (night.tuneSongIndex ?? 0) + 1;
+  night.tuneNotesRevealed = 0;
+  save();
+}
+
+export function getTuneTeamPoints(nightId) {
+  const night = ensureNight(nightId);
+  const p = night.tuneTeamPoints ?? defaultTuneTeamPoints();
+  return { team1: p.team1 ?? 0, team2: p.team2 ?? 0 };
+}
+
+export function addTuneTeamPoints(nightId, team, amountPerPlayer, playerCount) {
+  const night = ensureNight(nightId);
+  if (!night.tuneTeamPoints) night.tuneTeamPoints = defaultTuneTeamPoints();
+  const key = team === 1 ? "team1" : "team2";
+  const add = Math.max(0, amountPerPlayer) * Math.max(0, playerCount);
+  night.tuneTeamPoints[key] = (night.tuneTeamPoints[key] ?? 0) + add;
+  save();
+}
+
+/** New Name That Tune session from team split → play */
+/** After removing a song from the list, shift clip slots so saved audio stays on the right title. */
+export function remapTuneClipsAfterSongRemoval(nightId, removedIndex) {
+  const night = ensureNight(nightId);
+  const old = night.tuneClips ?? {};
+  const next = {};
+  for (const [key, clip] of Object.entries(old)) {
+    const k = Number(key);
+    if (!Number.isFinite(k) || k === removedIndex) continue;
+    const newK = k > removedIndex ? k - 1 : k;
+    next[String(newK)] = clip;
+  }
+  night.tuneClips = next;
+  save();
+  return { old, next };
+}
+
+export function resetTunePlaySession(nightId) {
+  const night = ensureNight(nightId);
+  night.tuneSongIndex = 0;
+  night.tuneNotesRevealed = 0;
+  night.tuneTeamPoints = defaultTuneTeamPoints();
+  save();
+}
+
+export function replaceTuneClips(nightId, clips) {
+  const night = ensureNight(nightId);
+  night.tuneClips = { ...clips };
+  save();
+}
+
+export function getTuneClip(nightId, songIndex) {
+  const night = ensureNight(nightId);
+  return night.tuneClips[String(songIndex)] ?? null;
+}
+
+export function hasTuneClipAudio(clip) {
+  return Boolean(clip?.hasAudio || clip?.audioDataUrl);
+}
+
+export function setTuneClipMeta(nightId, songIndex, notes) {
+  const night = ensureNight(nightId);
+  night.tuneClips[String(songIndex)] = {
+    notes: notes.map(({ freq, dur, gap, label }) => ({
+      freq,
+      dur,
+      gap: gap ?? 0.07,
+      label,
+    })),
+    hasAudio: true,
+  };
+  save();
+}
+
+/** Remove meta; delete audio in IndexedDB via clearTuneClip in tuneClips.js */
+export function clearTuneClipMeta(nightId, songIndex) {
+  const night = ensureNight(nightId);
+  delete night.tuneClips[String(songIndex)];
+  save();
+}
+
+export function resetJarRound(nightId) {
+  const night = ensureNight(nightId);
+  night.jarCount = null;
+  night.jarRevealed = false;
+  night.jarWinners = defaultJarWinners();
+  save();
+}
+
+export function resetAllData() {
+  appState = { night: null, nights: { 1: defaultNightState(), 2: defaultNightState() } };
+  save();
+}
