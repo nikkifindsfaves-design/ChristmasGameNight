@@ -6,6 +6,12 @@ let triviaRevealed = false;
 let triviaAwarded = new Set();
 let jarAnimating = false;
 let auctionAwaitingSettlement = false;
+let smithMenuWelcomePending = false;
+let smithMenuWelcomeDismissed = false;
+/** Game id when Smith should play a game intro on next mount (set from menu only). */
+let smithGameIntroPending = null;
+let snowmanMenuWelcomePending = false;
+let snowmanMenuWelcomeDismissed = false;
 
 export function isCashBoardEditing() {
   return cashBoardEditing;
@@ -66,4 +72,64 @@ export function setAuctionAwaitingSettlement(value) {
 
 export function clearAuctionSession() {
   auctionAwaitingSettlement = false;
+}
+
+/** True after choosing Smith Sleigh-Off until the menu welcome audio has started. */
+export function isSmithMenuWelcomePending() {
+  return smithMenuWelcomePending;
+}
+
+export function setSmithMenuWelcomePending(value) {
+  smithMenuWelcomePending = Boolean(value);
+  if (smithMenuWelcomePending) smithMenuWelcomeDismissed = false;
+}
+
+/** True after the menu welcome finished or was skipped until Night 1 is chosen from home again. */
+export function isSmithMenuWelcomeDismissed() {
+  return smithMenuWelcomeDismissed;
+}
+
+export function markSmithMenuWelcomeDismissed() {
+  smithMenuWelcomeDismissed = true;
+}
+
+export function consumeSmithMenuWelcomePending() {
+  if (!smithMenuWelcomePending) return false;
+  smithMenuWelcomePending = false;
+  return true;
+}
+
+export function setSmithGameIntroPending(gameId) {
+  smithGameIntroPending = gameId;
+}
+
+/** @returns {boolean} True if this game was queued from the menu and the flag is cleared. */
+export function takeSmithGameIntroPending(gameId) {
+  if (smithGameIntroPending !== gameId) return false;
+  smithGameIntroPending = null;
+  return true;
+}
+
+/** True after choosing Kringle Klash until the menu welcome audio has started. */
+export function isSnowmanMenuWelcomePending() {
+  return snowmanMenuWelcomePending;
+}
+
+export function setSnowmanMenuWelcomePending(value) {
+  snowmanMenuWelcomePending = Boolean(value);
+  if (snowmanMenuWelcomePending) snowmanMenuWelcomeDismissed = false;
+}
+
+export function isSnowmanMenuWelcomeDismissed() {
+  return snowmanMenuWelcomeDismissed;
+}
+
+export function markSnowmanMenuWelcomeDismissed() {
+  snowmanMenuWelcomeDismissed = true;
+}
+
+export function consumeSnowmanMenuWelcomePending() {
+  if (!snowmanMenuWelcomePending) return false;
+  snowmanMenuWelcomePending = false;
+  return true;
 }

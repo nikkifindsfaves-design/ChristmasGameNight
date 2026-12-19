@@ -7,6 +7,7 @@ import {
   getTuneTeamPoints,
   getTuneTeams,
   setTuneNotesRevealed,
+  setTuneTitleRevealed,
 } from "../../state.js";
 import { setRoute } from "../../router.js";
 import { requestRender } from "../../renderLoop.js";
@@ -15,6 +16,7 @@ import { el, escapeHtml } from "../../ui/dom.js";
 import { formatCash } from "../../ui/format.js";
 import { shell } from "../../ui/shell.js";
 import { bindBack } from "../../ui/navigation.js";
+import { teardownGameSmithElf } from "../../ui/gameSmithElf.js";
 import { resolveTuneClip } from "../../tuneClips.js";
 import { cashForNotesPlayed, playTuneRound, resumeTuneAudio } from "../../tuneAudio.js";
 import { prepareTuneRecordForSong } from "./recordSession.js";
@@ -42,6 +44,7 @@ function tuneWinnerSummary(night) {
 }
 
 export function renderTunePlay() {
+  teardownGameSmithElf();
   const { night } = getState();
   const teams = getTuneTeams(night);
   const songs = tuneSongsList();
@@ -50,6 +53,7 @@ export function renderTunePlay() {
   const songIndex = allDone ? 0 : round.songIndex;
   const song = allDone ? null : songs[songIndex];
   const notesRevealed = round.notesRevealed;
+  const titleRevealed = round.titleRevealed;
   const prize = notesRevealed > 0 ? cashForNotesPlayed(notesRevealed) : "—";
   const tunePrize = notesRevealed > 0 ? cashForNotesPlayed(notesRevealed) : 0;
 
@@ -74,6 +78,15 @@ export function renderTunePlay() {
           <span class="tune-hint__label">Hint</span>
           <p class="tune-hint__text">${escapeHtml(song.hint)}</p>
         </div>
+        ${
+          titleRevealed
+            ? `
+        <div class="tune-title tune-title--revealed">
+          <span class="tune-title__label">Song</span>
+          <p class="tune-title__text">${escapeHtml(song.title)}</p>
+        </div>`
+            : ""
+        }
         <div class="tune-play__controls panel tune-play__panel">
           <label class="field tune-field">
             <span class="field__label">Notes to play (1–10)</span>
@@ -96,8 +109,13 @@ export function renderTunePlay() {
           </div>
           <p class="muted tune-play__help">After a wrong guess, bump the note count with the arrows, tap <strong>Play</strong> (or <strong>Replay notes</strong>), then award the winner on the <strong>Christmas Cash</strong> panel.</p>
         </div>
-        <div class="tune-skip">
-          <button type="button" class="btn btn--ghost" data-action="tune-skip">Skip song (no points)</button>
+        <div class="tune-skip tune-play__row">
+          ${
+            titleRevealed
+              ? ""
+              : `<button type="button" class="btn btn--ghost tune-skip__btn" data-action="tune-reveal-title">Reveal song</button>`
+          }
+          <button type="button" class="btn btn--ghost tune-skip__btn" data-action="tune-skip">Skip song (no points)</button>
         </div>
         <p class="tune-record-link">
           <button type="button" class="link-btn" data-action="tune-record-go">Record piano clips</button>
@@ -148,6 +166,11 @@ export function renderTunePlay() {
       if (btn) btn.disabled = false;
       requestRender();
     }
+  });
+
+  root.querySelector("[data-action=tune-reveal-title]")?.addEventListener("click", () => {
+    setTuneTitleRevealed(night, true);
+    requestRender();
   });
 
   root.querySelector("[data-action=tune-replay]")?.addEventListener("click", async () => {

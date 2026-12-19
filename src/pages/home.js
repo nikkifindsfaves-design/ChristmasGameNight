@@ -1,5 +1,6 @@
 import { night1 } from "../data/night1.js";
 import { night2 } from "../data/night2.js";
+import { setSmithMenuWelcomePending, setSnowmanMenuWelcomePending } from "../session.js";
 import { getNightData, resetAllData, setNight } from "../state.js";
 import { setRoute } from "../router.js";
 import { NIGHT_BUTTON_IMAGES } from "../config/nights.js";
@@ -37,7 +38,10 @@ export function render() {
   `);
   root.querySelectorAll("[data-night]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setNight(Number(btn.dataset.night));
+      const nightId = Number(btn.dataset.night);
+      setNight(nightId);
+      if (nightId === 1) setSmithMenuWelcomePending(true);
+      else if (nightId === 2) setSnowmanMenuWelcomePending(true);
       const data = getNightData();
       if (!data.players.length) setRoute({ name: "players" });
       else setRoute({ name: "menu" });

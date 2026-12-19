@@ -45,6 +45,13 @@ export function historyBack() {
     });
   } else if (route.name === "pictionary" && route.step === "rules") {
     setRoute({ name: "pictionary", step: "split" });
+  } else if (route.name === "gameRules") {
+    setRoute({ name: "hostIntro", gameId: route.gameId ?? "trivia" });
+  } else if (route.name === "hostIntro") {
+    import("./pages/hostIntro.js").then(({ teardownHostIntro }) => {
+      teardownHostIntro();
+      setRoute({ name: "menu" });
+    });
   } else if (
     route.name === "trivia" ||
     route.name === "stub" ||

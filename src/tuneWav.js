@@ -1,3 +1,4 @@
+import { getTuneOutputNode } from "./tuneAudio.js";
 import { schedulePianoNote } from "./tunePiano.js";
 import { preloadSamplesForNotes } from "./tuneSamplePiano.js";
 
@@ -50,9 +51,10 @@ export async function renderNotesToDataUrl(notes) {
   const length = Math.ceil(sampleRate * total);
   const ctx = new OfflineAudioContext(2, length, sampleRate);
   await preloadSamplesForNotes(ctx, notes);
+  const out = getTuneOutputNode(ctx);
   let t = 0.08;
   for (const n of notes) {
-    if (n.freq > 0) schedulePianoNote(ctx, n.freq, t, n.dur, ctx.destination, { label: n.label });
+    if (n.freq > 0) schedulePianoNote(ctx, n.freq, t, n.dur, out, { label: n.label });
     t += n.dur + (n.gap ?? 0.07);
   }
   const rendered = await ctx.startRendering();

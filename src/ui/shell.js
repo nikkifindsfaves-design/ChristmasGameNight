@@ -1,3 +1,4 @@
+import { setSmithMenuWelcomePending, setSnowmanMenuWelcomePending } from "../session.js";
 import { clearNightSelection, getState } from "../state.js";
 import { nightConfig } from "../config/nights.js";
 import { escapeHtml } from "./dom.js";
@@ -113,6 +114,8 @@ export function decorateFestiveShell(root) {
 
 function bindGoHome(root) {
   root.querySelector("[data-action=go-home]")?.addEventListener("click", () => {
+    setSmithMenuWelcomePending(false);
+    setSnowmanMenuWelcomePending(false);
     clearNightSelection();
     setRoute({ name: "home" });
   });

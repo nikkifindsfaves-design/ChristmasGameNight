@@ -31,7 +31,7 @@ export const night2 = {
     { id: "pictionary", name: "Christmas Pictionary", icon: "🎨" },
     { id: "placeholder", name: "Headbandz - Christmas Tunes", icon: "🎁" },
   ],
-  auctionGiftCount: 25,
+  auctionGiftCount: 31,
   auctionItems: KUSTANBORTER_AUCTION_ITEMS,
   trivia: [
     {
@@ -40,8 +40,8 @@ export const night2 = {
       answer: "A leg lamp",
     },
     {
-      question: "Unscramble BADGER REIGN.",
-      answer: "GINGERBREAD",
+      question: "Unscramble..\nGNIKTOCS",
+      answer: "STOCKING",
     },
     {
       question:
@@ -79,8 +79,8 @@ export const night2 = {
       answer: "The Wet Bandits",
     },
     {
-      question: "Unscramble STOMELITE.",
-      answer: "MISTLETOE",
+      question: "Unscramble..\nHPRODLU",
+      answer: "RUDOLPH",
     },
     {
       question:

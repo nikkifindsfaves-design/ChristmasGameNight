@@ -1,3 +1,5 @@
+import { HEADBANDS_MAX_ROUND, headbandsCashForRound } from "./headbandsCash.js";
+
 const STORAGE_KEY = "christmasgamenight-v1";
 
 export const STARTING_CASH = 500;
@@ -25,10 +27,15 @@ const defaultNightState = () => ({
   tuneTeams: defaultTuneTeams(),
   tuneSongIndex: 0,
   tuneNotesRevealed: 0,
+  tuneTitleRevealed: false,
   tuneClips: {},
   tuneTeamPoints: defaultTuneTeamPoints(),
   auctionStarted: false,
   auctionItemIndex: 0,
+  headbandsPhase: null,
+  headbandsRound: 0,
+  headbandsFinished: [],
+  headbandsRoundChecked: [],
 });
 
 function loadAll() {
@@ -81,10 +88,15 @@ function ensureNight(nightId) {
   if (!night.tuneTeams) night.tuneTeams = defaultTuneTeams();
   if (night.tuneSongIndex === undefined) night.tuneSongIndex = 0;
   if (night.tuneNotesRevealed === undefined) night.tuneNotesRevealed = 0;
+  if (night.tuneTitleRevealed === undefined) night.tuneTitleRevealed = false;
   if (!night.tuneClips) night.tuneClips = {};
   if (!night.tuneTeamPoints) night.tuneTeamPoints = defaultTuneTeamPoints();
   if (night.auctionStarted === undefined) night.auctionStarted = false;
   if (night.auctionItemIndex === undefined) night.auctionItemIndex = 0;
+  if (night.headbandsPhase === undefined) night.headbandsPhase = null;
+  if (night.headbandsRound === undefined) night.headbandsRound = 0;
+  if (!night.headbandsFinished) night.headbandsFinished = [];
+  if (!night.headbandsRoundChecked) night.headbandsRoundChecked = [];
   return night;
 }
 
@@ -124,13 +136,90 @@ export function clearNightRoster(nightId) {
   night.tuneTeams = defaultTuneTeams();
   night.tuneSongIndex = 0;
   night.tuneNotesRevealed = 0;
+  night.tuneTitleRevealed = false;
   night.tuneTeamPoints = defaultTuneTeamPoints();
   night.jarCount = null;
   night.jarRevealed = false;
   night.jarWinners = defaultJarWinners();
   night.auctionStarted = false;
   night.auctionItemIndex = 0;
+  resetHeadbandsGame(nightId);
   save();
+}
+
+export function getHeadbandsState(nightId) {
+  const night = ensureNight(nightId);
+  return {
+    phase: night.headbandsPhase ?? null,
+    round: night.headbandsRound ?? 0,
+    finished: [...(night.headbandsFinished ?? [])],
+    roundChecked: [...(night.headbandsRoundChecked ?? [])],
+  };
+}
+
+export function startHeadbandsGame(nightId) {
+  const night = ensureNight(nightId);
+  night.headbandsPhase = "playing";
+  night.headbandsRound = 1;
+  night.headbandsFinished = [];
+  night.headbandsRoundChecked = [];
+  save();
+}
+
+export function setHeadbandsPlayerChecked(nightId, playerName, checked) {
+  const night = ensureNight(nightId);
+  if ((night.headbandsFinished ?? []).includes(playerName)) return;
+  let list = night.headbandsRoundChecked ?? [];
+  if (checked) {
+    if (!list.includes(playerName)) list = [...list, playerName];
+  } else {
+    list = list.filter((n) => n !== playerName);
+  }
+  night.headbandsRoundChecked = list;
+  save();
+}
+
+export function resetHeadbandsGame(nightId) {
+  const night = ensureNight(nightId);
+  night.headbandsPhase = null;
+  night.headbandsRound = 0;
+  night.headbandsFinished = [];
+  night.headbandsRoundChecked = [];
+  save();
+}
+
+/**
+ * Pay checked players for the current round, then advance or end the game.
+ * @returns {{ done: boolean }}
+ */
+export function advanceHeadbandsRound(nightId) {
+  const night = ensureNight(nightId);
+  if (night.headbandsPhase !== "playing") return { done: true };
+
+  const round = night.headbandsRound ?? 1;
+  const amount = headbandsCashForRound(round);
+  const finished = new Set(night.headbandsFinished ?? []);
+
+  for (const name of night.headbandsRoundChecked ?? []) {
+    if (!night.players.includes(name) || finished.has(name)) continue;
+    addCash(nightId, name, amount);
+    finished.add(name);
+  }
+
+  night.headbandsFinished = [...finished];
+  night.headbandsRoundChecked = [];
+
+  const remaining = night.players.filter((p) => !finished.has(p));
+  const roundEnded = round >= HEADBANDS_MAX_ROUND;
+  if (remaining.length === 0 || roundEnded) {
+    night.headbandsPhase = "done";
+    save();
+    return { done: true };
+  }
+
+  night.headbandsRound = round + 1;
+  save();
+  return { done: false };
 }
 
 export function getAuctionState(nightId) {
@@ -246,7 +335,13 @@ export function getTuneRound(nightId) {
   return {
     songIndex: night.tuneSongIndex ?? 0,
     notesRevealed: night.tuneNotesRevealed ?? 0,
+    titleRevealed: Boolean(night.tuneTitleRevealed),
   };
+}
+
+export function setTuneTitleRevealed(nightId, revealed) {
+  ensureNight(nightId).tuneTitleRevealed = Boolean(revealed);
+  save();
 }
 
 export function setTuneNotesRevealed(nightId, count) {
@@ -262,6 +357,7 @@ export function setTuneSongIndex(nightId, index) {
 export function resetTuneSongRound(nightId) {
   const night = ensureNight(nightId);
   night.tuneNotesRevealed = 0;
+  night.tuneTitleRevealed = false;
   save();
 }
 
@@ -269,6 +365,7 @@ export function advanceTuneSong(nightId) {
   const night = ensureNight(nightId);
   night.tuneSongIndex = (night.tuneSongIndex ?? 0) + 1;
   night.tuneNotesRevealed = 0;
+  night.tuneTitleRevealed = false;
   save();
 }
 
@@ -308,6 +405,7 @@ export function resetTunePlaySession(nightId) {
   const night = ensureNight(nightId);
   night.tuneSongIndex = 0;
   night.tuneNotesRevealed = 0;
+  night.tuneTitleRevealed = false;
   night.tuneTeamPoints = defaultTuneTeamPoints();
   save();
 }

@@ -14,6 +14,45 @@ import { el, escapeHtml } from "../ui/dom.js";
 import { formatCash } from "../ui/format.js";
 import { shell } from "../ui/shell.js";
 import { bindBack } from "../ui/navigation.js";
+import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../ui/gameSmithElf.js";
+
+const UNSCRAMBLE_PREFIX = "Unscramble..\n";
+
+function isUnscrambleQuestion(question) {
+  return question.startsWith(UNSCRAMBLE_PREFIX);
+}
+
+function letterTilesHtml(text, extraClass = "") {
+  const chars = [...String(text)];
+  const tiles = chars
+    .map((ch) => {
+      if (/\s/.test(ch)) {
+        return `<span class="trivia-tiles__break" aria-hidden="true"></span>`;
+      }
+      return `<span class="trivia-tile">${escapeHtml(ch.toUpperCase())}</span>`;
+    })
+    .join("");
+  const classes = ["trivia-tiles", extraClass].filter(Boolean).join(" ");
+  return `<div class="${classes}" role="text">${tiles}</div>`;
+}
+
+function formatUnscrambleHtml(clue, revealed, answer) {
+  const answerTiles = revealed ? letterTilesHtml(answer, "trivia-tiles--answer") : "";
+  return `
+    <div class="trivia-unscramble">
+      <span class="trivia-unscramble__label">Unscramble</span>
+      ${letterTilesHtml(clue, "trivia-tiles--scramble")}
+      ${answerTiles}
+    </div>`;
+}
+
+function formatQuestionHtml(question, revealed, answer) {
+  if (isUnscrambleQuestion(question)) {
+    const clue = question.slice(UNSCRAMBLE_PREFIX.length);
+    return formatUnscrambleHtml(clue, revealed, answer);
+  }
+  return `<p class="trivia-q__text">${escapeHtml(question)}</p>`;
+}
 
 export function render() {
   const cfg = nightConfig();
@@ -25,6 +64,8 @@ export function render() {
   const isLast = index >= questions.length - 1;
   const triviaRevealed = isTriviaRevealed();
   const triviaAwarded = getTriviaAwarded();
+  const unscramble = isUnscrambleQuestion(q.question);
+  const showAnswerPanel = triviaRevealed && !unscramble;
 
   const root = el(`
     ${shell(
@@ -34,14 +75,19 @@ export function render() {
         <span class="pill">Question ${index + 1} of ${questions.length}</span>
         <span class="pill pill--cash">+${formatCash(REWARDS.triviaCorrect)} each correct</span>
       </div>
-      <section class="trivia-card trivia-card--focus">
-        <h2 class="trivia-q">${escapeHtml(q.question)}</h2>
+      <section class="trivia-card trivia-card--focus${unscramble ? " trivia-card--unscramble" : ""}${triviaRevealed ? " trivia-card--revealed" : ""}">
+        <div class="trivia-card__body">
+          <h2 class="trivia-q">${formatQuestionHtml(q.question, triviaRevealed, q.answer)}</h2>
+        </div>
         ${
-          triviaRevealed
+          showAnswerPanel
             ? `<div class="trivia-answer"><span class="trivia-answer__label">Answer</span><p>${escapeHtml(q.answer)}</p></div>`
-            : `<button type="button" class="btn btn--primary btn--reveal" data-action="reveal">Reveal answer</button>`
+            : triviaRevealed
+              ? ""
+              : `<button type="button" class="btn btn--primary btn--reveal" data-action="reveal">Reveal answer</button>`
         }
       </section>
+      ${gameSmithElfOverlayHtml()}
       `,
       {
         backLabel: "Game menu",
@@ -84,5 +130,6 @@ export function render() {
   });
 
   bindBack(root, () => setRoute({ name: "menu" }));
+  bindGameSmithElf(root, "trivia");
   return root;
 }

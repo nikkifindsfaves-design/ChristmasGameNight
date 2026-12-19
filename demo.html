@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smith Sleigh-Off | Elf Talking Animation Test</title>
+  <link rel="stylesheet" href="./elf-talking-animation.css">
+  <style>
+    body { margin: 0; padding: 24px; background: #171717; color: #f5f5f5; font: 16px/1.5 Arial, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; }
+    #status { min-height: 1.5em; color: #b8d9b8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Smith Sleigh-Off: Talking Elf Test</h1>
+    <p id="status">Loading the welcome narration and Rhubarb timing…</p>
+    <div id="elf-host"></div>
+  </main>
+  <script type="module">
+    import { createElfTalkingAnimation } from './elf-talking-animation.js';
+    const status = document.querySelector('#status');
+    try {
+      const elf = createElfTalkingAnimation(document.querySelector('#elf-host'), {
+        audioSrc: './assets/Intro Smith.wav',
+        timingUrl: './assets/elf_welcome.json',
+        masterSrc: './assets/stationary_elf_master_clean.png',
+        mouthBasePath: './assets/mouths/'
+      });
+      const info = await elf.ready;
+      status.textContent = `Ready. ${info.cueCount} mouth cues loaded. Press play to test.`;
+    } catch (error) {
+      status.textContent = `Animation could not load: ${error.message}`;
+      status.style.color = '#ffaaaa';
+      console.error(error);
+    }
+  </script>
+</body>
+</html>

@@ -6,6 +6,11 @@ export const night1 = {
   label: "The Smith Sleigh-Off",
   jarCandy: "mms",
   tuneSongs: SMITH_TUNE_SONGS,
+  triviaGameRules: [
+    "Rule bullet one.",
+    "Rule bullet two.",
+    "Rule bullet three.",
+  ],
   mysteryGameRules: [
     "Draw a card from the hat and put it on your headband. No peeking!",
     "Ask only yes or no questions. Everyone else answers.",
@@ -19,11 +24,11 @@ export const night1 = {
     { id: "tune", name: "Name That Tune", icon: "🎵" },
     { id: "placeholder", name: "Headbandz - Characters", icon: "🎁" },
   ],
-  auctionGiftCount: 26,
+  auctionGiftCount: 32,
   auctionItems: SMITH_AUCTION_ITEMS,
   trivia: [
     {
-      question: "Unscramble NETILS.",
+      question: "Unscramble..\nNETILS",
       answer: "TINSEL",
     },
     {
@@ -59,8 +64,8 @@ export const night1 = {
       answer: "Nakatomi Plaza",
     },
     {
-      question: "Unscramble TRUCK CRANE.",
-      answer: "NUTCRACKER",
+      question: "Unscramble..\nNEMRTAON",
+      answer: "ORNAMENT",
     },
     {
       question:

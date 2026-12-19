@@ -15,6 +15,8 @@ const eagerRoutes = {
 };
 
 const lazyRoutes = {
+  hostIntro: () => import("./pages/hostIntro.js"),
+  gameRules: () => import("./pages/gameRules.js"),
   trivia: () => import("./pages/trivia.js"),
   jar: () => import("./pages/jar.js"),
   tune: () => import("./pages/tune/index.js"),
@@ -27,6 +29,13 @@ const lazyRoutes = {
 const lazyCache = new Map();
 
 let renderSerial = 0;
+let lastRouteName = null;
+
+const GAME_SMITH_ELF_ROUTES = new Set(["trivia", "jar", "tune", "stub"]);
+
+function routeUsesGameSmithElf(name) {
+  return GAME_SMITH_ELF_ROUTES.has(name);
+}
 
 async function resolvePage(name) {
   if (eagerRoutes[name]) return eagerRoutes[name];
@@ -50,6 +59,39 @@ export async function renderApp() {
 
   const mySerial = ++renderSerial;
   const route = getRoute();
+
+  if (lastRouteName === "hostIntro" && route.name !== "hostIntro") {
+    try {
+      const mod = await import("./pages/hostIntro.js");
+      mod.teardownHostIntro();
+    } catch {
+      /* host intro module may not have loaded yet */
+    }
+  }
+  if (lastRouteName === "menu" && route.name !== "menu") {
+    try {
+      const mod = await import("./ui/menuSmithElf.js");
+      mod.teardownMenuSmithElf();
+    } catch {
+      /* menu elf module may not have loaded yet */
+    }
+    try {
+      const mod = await import("./ui/menuSnowmanHost.js");
+      mod.teardownMenuSnowmanHost();
+    } catch {
+      /* menu snowman module may not have loaded yet */
+    }
+  }
+  if (routeUsesGameSmithElf(lastRouteName) && !routeUsesGameSmithElf(route.name)) {
+    try {
+      const mod = await import("./ui/gameSmithElf.js");
+      mod.teardownGameSmithElf();
+    } catch {
+      /* game elf module may not have loaded yet */
+    }
+  }
+  lastRouteName = route.name;
+
   const isLazy = Boolean(lazyRoutes[route.name]) && !lazyCache.has(route.name);
 
   if (isLazy) {

@@ -21,10 +21,8 @@ h3,
 .brand,
 .home-hero__title,
 .scoreboard__title,
-.trivia-q,
 .panel__title,
-.card__title,
-.trivia-answer p {
+.card__title {
   font-family: var(--font-heading);
   font-weight: 400;
 }
@@ -417,6 +415,84 @@ body {
   margin-top: 1.5rem;
 }
 
+/* Smith host: out-of-flow overlay (does not affect game layout) */
+.menu-smith-elf-overlay[hidden],
+.game-smith-elf-overlay[hidden],
+.menu-snowman-host-overlay[hidden] {
+  display: none !important;
+}
+
+.menu-smith-elf-overlay,
+.game-smith-elf-overlay,
+.menu-snowman-host-overlay {
+  position: absolute;
+  left: 0;
+  bottom: 0.35rem;
+  top: clamp(3.25rem, 8.5vh, 4.25rem);
+  width: clamp(130px, 24vw, 300px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  pointer-events: none;
+  background: transparent;
+}
+
+.menu-smith-elf-overlay__mount,
+.game-smith-elf-overlay__mount,
+.menu-snowman-host-overlay__mount {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  background: transparent;
+}
+
+.menu-smith-elf-overlay .menu-smith-elf__anim.smith-elf-talking,
+.menu-smith-elf-overlay .smith-elf-talking,
+.game-smith-elf-overlay .game-smith-elf__anim.smith-elf-talking,
+.game-smith-elf-overlay .smith-elf-talking,
+.menu-snowman-host-overlay .menu-snowman-host__anim.smith-elf-talking,
+.menu-snowman-host-overlay .smith-elf-talking {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: transparent;
+}
+
+.menu-smith-elf-overlay .smith-elf-talking__stage,
+.game-smith-elf-overlay .smith-elf-talking__stage,
+.menu-snowman-host-overlay .smith-elf-talking__stage {
+  background: transparent;
+}
+
+.menu-smith-elf-overlay .smith-elf-talking__audio,
+.game-smith-elf-overlay .smith-elf-talking__audio,
+.menu-snowman-host-overlay .smith-elf-talking__audio {
+  display: none;
+}
+
+.menu-smith-elf-overlay__controls,
+.game-smith-elf-overlay__controls,
+.menu-snowman-host-overlay__controls {
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+  gap: 0.35rem;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.menu-smith-elf-overlay__controls .btn,
+.game-smith-elf-overlay__controls .btn,
+.menu-snowman-host-overlay__controls .btn {
+  font-size: 0.72rem;
+  padding: 0.25rem 0.5rem;
+}
+
 .card-grid--menu {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -491,9 +567,25 @@ body {
   font-size: clamp(1.35rem, 2.2vw, 1.85rem);
 }
 
+@media (max-width: 900px) {
+  .menu-smith-elf-overlay,
+  .game-smith-elf-overlay,
+  .menu-snowman-host-overlay {
+    width: clamp(110px, 28vw, 200px);
+    top: clamp(3rem, 7vh, 3.75rem);
+  }
+}
+
 @media (max-width: 700px) {
   .card-grid--menu {
     grid-template-columns: 1fr;
+  }
+
+  .menu-smith-elf-overlay,
+  .game-smith-elf-overlay,
+  .menu-snowman-host-overlay {
+    width: min(42vw, 180px);
+    max-height: min(48vh, 360px);
   }
 }
 
@@ -819,21 +911,115 @@ body {
   justify-content: flex-start;
   min-height: min(58vh, 520px);
   padding: clamp(1.5rem, 4vw, 2.75rem);
+  position: relative;
 }
 
-.trivia-card--focus:has(.btn--reveal) .trivia-q {
+.trivia-card__body {
   flex: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+  padding-bottom: clamp(2.75rem, 8vh, 4rem);
+}
+
+.trivia-card--focus:has(.trivia-answer) .trivia-card__body,
+.trivia-card--unscramble.trivia-card--revealed .trivia-card__body {
+  padding-bottom: 0;
 }
 
 .trivia-q {
   margin: 0;
+  width: 100%;
+  font-weight: 400;
+}
+
+.layout--trivia .trivia-card--focus:not(.auction-card):not(.auction-hero--intro) .trivia-q {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.trivia-q__text {
+  margin: 0;
+  font-family: var(--font-subtitle);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1.3;
+  text-align: center;
+  max-width: 28ch;
+  margin-inline: auto;
+  text-transform: none;
+}
+
+.trivia-unscramble {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: min(100%, 42rem);
+  margin-inline: auto;
+}
+
+.trivia-unscramble__label {
+  font-family: var(--font-subtitle);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.trivia-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  width: 100%;
+}
+
+.trivia-tiles__break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.trivia-tile {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 3.5rem;
+  line-height: 1;
+  width: 1.3em;
+  height: 1.3em;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.trivia-tiles--answer {
+  margin-top: 0;
+}
+
+.trivia-card--unscramble .trivia-tiles--answer {
+  margin-top: 1.5rem;
+}
+
+.auction-card .trivia-q,
+.auction-hero--intro .trivia-q {
+  font-family: var(--font-heading);
   font-size: clamp(2rem, 4.2vw, 3.25rem);
   line-height: 1.2;
 }
 
 .trivia-answer {
+  flex: 0 0 auto;
   margin-top: clamp(1.25rem, 3vh, 2rem);
   padding: clamp(1.1rem, 2.5vw, 1.65rem) clamp(1.15rem, 2.8vw, 1.75rem);
   border-radius: 14px;
@@ -852,17 +1038,22 @@ body {
 
 .trivia-answer p {
   margin: 0;
+  font-family: var(--font-subtitle);
   font-size: clamp(1.6rem, 3.2vw, 2.35rem);
-  font-weight: 800;
-  line-height: 1.2;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-.trivia-card--focus .btn--reveal {
+.layout--trivia .trivia-card--focus:not(.auction-card) .btn--reveal {
+  position: absolute;
+  right: clamp(1.5rem, 4vw, 2.75rem);
+  bottom: clamp(1.5rem, 4vw, 2.75rem);
   align-self: flex-end;
-  margin-top: auto;
+  margin-top: 0;
   font-size: 0.9rem;
   font-weight: 700;
   padding: 0.45rem 0.95rem;
+  z-index: 1;
 }
 
 .auction-hero {
@@ -1159,6 +1350,36 @@ body {
   box-shadow: var(--shadow);
 }
 
+.stub--rules-split {
+  max-width: min(56rem, 100%);
+}
+
+.stub-rules-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11.5rem, auto);
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
+
+.stub-rules-layout .stub-rules,
+.stub-rules-layout .stub-payouts {
+  margin-bottom: 0;
+}
+
+.stub-rules-layout .stub-payouts {
+  align-self: stretch;
+}
+
+@media (max-width: 720px) {
+  .stub-rules-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .stub-rules-layout .stub-rules {
+    margin-bottom: 1.25rem;
+  }
+}
+
 .stub-rules {
   margin: 0 0 1.25rem;
   padding-left: 1.35rem;
@@ -1210,6 +1431,88 @@ body {
 
 .stub__score-hint {
   margin-bottom: 1.5rem;
+}
+
+.headbands-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.25rem;
+  max-width: min(56rem, 100%);
+  margin: 0 auto;
+}
+
+.headbands-setup__start {
+  align-self: center;
+  min-width: min(100%, 14rem);
+}
+
+.headbands-setup__hint {
+  text-align: center;
+  margin: 0;
+}
+
+.headbands-round {
+  max-width: min(36rem, 100%);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.headbands-round__title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.headbands-round__prize {
+  margin: 0 auto 1.25rem;
+}
+
+.headbands-round__list {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  text-align: left;
+}
+
+.headbands-round__row + .headbands-round__row {
+  margin-top: 0.55rem;
+}
+
+.headbands-round__pick {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+
+.headbands-round__check {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+}
+
+.headbands-round__name {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.headbands-round__actions {
+  display: flex;
+  justify-content: center;
+}
+
+.headbands-done {
+  max-width: 28rem;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .footer-note {
@@ -1346,6 +1649,35 @@ body {
   line-height: 1.2;
 }
 
+.tune-title {
+  margin-bottom: 1.25rem;
+}
+
+.tune-title--revealed {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: 14px;
+  background: rgba(26, 107, 79, 0.45);
+  border: 1px solid rgba(244, 193, 79, 0.55);
+}
+
+.tune-title__label {
+  display: block;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+
+.tune-title__text {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+  line-height: 1.2;
+  color: var(--gold);
+}
+
 .tune-play__panel {
   margin-top: 1rem;
   padding: 1rem 1.1rem;
@@ -1403,11 +1735,12 @@ body {
 
 .tune-skip {
   margin-top: 1.25rem;
-  font-size: 0.9rem;
+  gap: 0.5rem 0.75rem;
 }
 
-.tune-skip .btn {
-  margin-top: 0.5rem;
+.tune-skip__btn {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.65rem;
 }
 
 .score-row--cash-edit {
@@ -2034,5 +2367,179 @@ body {
 @media (max-width: 900px) {
   .layout--jar .main {
     min-height: 0;
+  }
+}
+
+/* —— Animated host (Phase 1) —— */
+
+.layout--host {
+  grid-template-columns: minmax(0, 1.4fr) minmax(210px, 260px);
+  align-items: stretch;
+}
+
+.layout--host .main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(72vh, 640px);
+}
+
+.host-panel {
+  margin-top: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.host-panel__title {
+  margin-bottom: 0.5rem;
+}
+
+.host-panel__stage {
+  width: min(100%, 320px);
+  margin: 0 auto;
+}
+
+.host-panel__stage--smith-elf {
+  width: min(100%, 680px);
+}
+
+.host-panel__smith-elf.smith-elf-talking {
+  max-width: none;
+}
+
+.host-panel__smith-elf .smith-elf-talking__audio {
+  display: none;
+}
+
+.host-elf {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(42vh, 360px);
+}
+
+.host-panel__caption {
+  margin: 0.75rem auto 0.25rem;
+  max-width: 40ch;
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
+  line-height: 1.35;
+  font-weight: 700;
+  text-wrap: balance;
+  color: #fff8e8;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  min-height: 2.75em;
+}
+
+.host-panel__actions {
+  justify-content: center;
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.host-panel__continue[hidden] {
+  display: none;
+}
+
+/* Elf mouth: closed by default; talk class opens + animates */
+.host-elf__mouth-open {
+  opacity: 0;
+  transform-origin: 140px 202px;
+  transform: scaleY(0.15);
+  transition: opacity 0.08s ease;
+}
+
+.host-elf__mouth-closed {
+  opacity: 1;
+  transition: opacity 0.08s ease;
+}
+
+[data-host-mouth].host-mouth--talk .host-elf__mouth-open {
+  opacity: 1;
+}
+
+[data-host-mouth].host-mouth--talk .host-elf__mouth-closed {
+  opacity: 0;
+}
+
+[data-host-mouth].host-mouth--talk.host-mouth--flap-open .host-elf__mouth-open {
+  transform: scaleY(1);
+}
+
+[data-host-mouth].host-mouth--talk:not(.host-mouth--flap-open) .host-elf__mouth-open {
+  transform: scaleY(0.45);
+}
+
+@keyframes hostMouthTalk {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+[data-host-mouth].host-mouth--talk .host-elf__mouth-open {
+  animation: hostMouthTalk 0.22s ease-in-out infinite;
+}
+
+[data-host-mouth].host-mouth--talk.host-mouth--flap-open .host-elf__mouth-open,
+[data-host-mouth].host-mouth--talk:not(.host-mouth--flap-open) .host-elf__mouth-open {
+  animation: none;
+}
+
+/* Idle blink */
+.host-elf__lid {
+  opacity: 0;
+  transform-origin: center;
+  transform: scaleY(0);
+}
+
+.host-elf__eyes {
+  animation: hostElfBlink 5.5s ease-in-out infinite;
+}
+
+@keyframes hostElfBlink {
+  0%,
+  46%,
+  48%,
+  100% {
+    --host-lid: 0;
+  }
+  47% {
+    --host-lid: 1;
+  }
+}
+
+.host-elf__lid--left,
+.host-elf__lid--right {
+  animation: hostElfLidClose 5.5s ease-in-out infinite;
+}
+
+@keyframes hostElfLidClose {
+  0%,
+  46%,
+  48%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  47% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 900px) {
+  .layout--host .main {
+    min-height: 0;
+  }
+
+  .host-panel__caption {
+    font-size: 1.25rem;
   }
 }

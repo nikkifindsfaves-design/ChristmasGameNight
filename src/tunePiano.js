@@ -5,7 +5,7 @@ function scheduleSynthPianoNote(ctx, freq, start, dur, destination) {
   const out = destination ?? ctx.destination;
 
   const master = ctx.createGain();
-  master.gain.setValueAtTime(0.42, start);
+  master.gain.setValueAtTime(0.65, start);
 
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";

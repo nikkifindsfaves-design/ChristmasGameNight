@@ -126,8 +126,8 @@ export function scheduleSampledPianoNote(ctx, label, freq, start, dur, destinati
   const gain = ctx.createGain();
   const playLen = Math.min(dur, buffer.duration / rate);
   gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(0.85, start + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.25, start + playLen * 0.65);
+  gain.gain.exponentialRampToValueAtTime(1, start + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.35, start + playLen * 0.65);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + playLen);
 
   src.connect(gain);

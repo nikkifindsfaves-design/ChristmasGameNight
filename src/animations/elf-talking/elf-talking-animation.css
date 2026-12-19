@@ -1,0 +1,47 @@
+.smith-elf-talking {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.smith-elf-talking--hidden {
+  visibility: hidden;
+}
+
+.smith-elf-talking__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1086 / 1448;
+  overflow: hidden;
+}
+
+.smith-elf-talking__figure {
+  position: absolute;
+  inset: 0;
+}
+
+.smith-elf-talking__master,
+.smith-elf-talking__mouth {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.smith-elf-talking__master {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.smith-elf-talking__mouth {
+  object-fit: fill;
+}
+
+.smith-elf-talking__audio {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}

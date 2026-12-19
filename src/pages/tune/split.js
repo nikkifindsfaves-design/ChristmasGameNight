@@ -10,6 +10,7 @@ import { requestRender } from "../../renderLoop.js";
 import { el } from "../../ui/dom.js";
 import { shell } from "../../ui/shell.js";
 import { bindBack } from "../../ui/navigation.js";
+import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../../ui/gameSmithElf.js";
 import { splitPlayersIntoTwoTeams, tuneTeamsHtml } from "../../ui/teams.js";
 
 export function renderTuneSplit() {
@@ -50,7 +51,7 @@ export function renderTuneSplit() {
       </section>`;
 
   const root = el(`
-    ${shell("Name That Tune", body, {
+    ${shell("Name That Tune", `${body}${gameSmithElfOverlayHtml()}`, {
       backLabel: "Game menu",
       layoutClass: "layout--tune",
       scoreboardOptions: hasSplit ? { tuneTeamBoard: true } : {},
@@ -69,5 +70,6 @@ export function renderTuneSplit() {
   });
 
   bindBack(root, () => setRoute({ name: "menu" }));
+  bindGameSmithElf(root, "tune");
   return root;
 }

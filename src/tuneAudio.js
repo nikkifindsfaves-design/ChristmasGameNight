@@ -1,21 +1,38 @@
+import {
+  TUNE_MASTER_GAIN,
+  getAppAudioContext,
+  getAppMasterGain,
+  resumeAppAudio,
+} from "./appAudio.js";
 import { schedulePianoNote } from "./tunePiano.js";
 import { preloadSamplesForNotes } from "./tuneSamplePiano.js";
 import { buildNoteCueTimes, boundsFromCueTimes, normalizeNoteCount } from "./tuneCueTimes.js";
 
-let audioCtx = null;
+export { TUNE_MASTER_GAIN };
+
 let activeClipSource = null;
 const decodedClipCache = new Map();
+let tuneMasterGain = null;
 
 function getCtx() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  return audioCtx;
+  return getAppAudioContext();
+}
+
+/** Route all tune playback through one boosted gain node. */
+export function getTuneOutputNode(ctx = getCtx()) {
+  if (tuneMasterGain && tuneMasterGain.context === ctx) return tuneMasterGain;
+  tuneMasterGain = ctx.createGain();
+  tuneMasterGain.gain.value = TUNE_MASTER_GAIN;
+  const dest =
+    typeof OfflineAudioContext !== "undefined" && ctx instanceof OfflineAudioContext
+      ? ctx.destination
+      : getAppMasterGain();
+  tuneMasterGain.connect(dest);
+  return tuneMasterGain;
 }
 
 export async function resumeTuneAudio() {
-  const ctx = getCtx();
-  if (ctx.state === "suspended") await ctx.resume();
+  await resumeAppAudio();
 }
 
 export function stopClipPlayback() {
@@ -62,7 +79,7 @@ async function playClipSegment(audioSrc, notes, count, opts = {}, clipMeta = {})
   const ctx = getCtx();
   const source = ctx.createBufferSource();
   source.buffer = buffer;
-  source.connect(ctx.destination);
+  source.connect(getTuneOutputNode(ctx));
   activeClipSource = source;
 
   return new Promise((resolve) => {
@@ -114,7 +131,7 @@ export async function playTuneNotes(notes, count, opts = {}) {
       t += dur + gap;
       continue;
     }
-    schedulePianoNote(ctx, freq, t, dur, undefined, { label });
+    schedulePianoNote(ctx, freq, t, dur, getTuneOutputNode(ctx), { label });
     t += dur + gap;
   }
 
