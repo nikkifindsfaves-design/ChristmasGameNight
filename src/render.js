@@ -7,11 +7,13 @@ import { shell } from "./ui/shell.js";
 import * as homePage from "./pages/home.js";
 import * as playersPage from "./pages/players.js";
 import * as menuPage from "./pages/menu.js";
+import * as gameSettingsPage from "./pages/gameSettings.js";
 
 const eagerRoutes = {
   home: homePage,
   players: playersPage,
   menu: menuPage,
+  gameSettings: gameSettingsPage,
 };
 
 const lazyRoutes = {

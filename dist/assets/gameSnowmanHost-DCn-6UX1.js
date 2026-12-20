@@ -1,4 +1,4 @@
-import{g as y,v as u,al as f,an as p}from"./index-DCWvTulZ.js";let t=null;function m(){t==null||t.destroy(),t=null}function b(){return`
+import{g as y,v as u,an as f,ap as p}from"./index-J7k23MIi.js";let t=null;function m(){t==null||t.destroy(),t=null}function b(){return`
       <div
         class="game-snowman-host-overlay"
         data-game-snowman-host

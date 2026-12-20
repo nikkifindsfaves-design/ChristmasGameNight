@@ -1,4 +1,4 @@
-import{g as v,t as m,al as y,am as p}from"./index-DCWvTulZ.js";let t=null;function h(){t==null||t.destroy(),t=null}function b(){return`
+import{g as v,t as m,an as y,ao as p}from"./index-J7k23MIi.js";let t=null;function h(){t==null||t.destroy(),t=null}function b(){return`
       <div
         class="game-smith-elf-overlay"
         data-game-smith-elf

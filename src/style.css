@@ -745,7 +745,8 @@ body {
   margin-bottom: 0.35rem;
 }
 
-.textarea {
+.textarea,
+.input {
   width: 100%;
   border-radius: 12px;
   border: 2px solid var(--border);
@@ -754,6 +755,9 @@ body {
   padding: 0.75rem;
   font: inherit;
   line-height: 1.4;
+}
+
+.textarea {
   resize: vertical;
 }
 
@@ -2628,5 +2632,112 @@ body {
 
   .host-panel__caption {
     font-size: 1.25rem;
+  }
+}
+
+.footer-note__sep {
+  opacity: 0.65;
+}
+
+.jar-config-hint {
+  margin-top: 0.75rem;
+  max-width: 22rem;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.game-settings-night-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.game-settings-night-tabs__btn--active {
+  border-color: #ffe6a8;
+  color: #ffe6a8;
+}
+
+.game-settings-section {
+  margin-top: 1.25rem;
+}
+
+.game-settings-section__head {
+  margin-bottom: 0.75rem;
+}
+
+.game-settings-section__head .lede {
+  margin-top: 0.35rem;
+  margin-bottom: 0;
+}
+
+.game-settings-auction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.game-settings-auction-row {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1.4fr) 5rem 5rem minmax(0, 1fr) auto;
+  gap: 0.5rem 0.65rem;
+  align-items: end;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.game-settings-auction-row__num {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 0.65rem;
+  opacity: 0.85;
+}
+
+.game-settings-auction-row .field {
+  margin-top: 0;
+  max-width: none;
+}
+
+.game-settings-auction-row .input {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.92rem;
+}
+
+.game-settings-auction-row__remove {
+  align-self: end;
+  margin-bottom: 0.15rem;
+}
+
+.game-settings-auction-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 760px) {
+  .game-settings-auction-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .game-settings-auction-row__num {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .game-settings-auction-row__clue {
+    grid-column: 1 / -1;
+  }
+
+  .game-settings-auction-row__lot {
+    grid-column: 1 / -1;
+  }
+
+  .game-settings-auction-row__remove {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }

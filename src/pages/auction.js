@@ -1,4 +1,4 @@
-import { auctionItemsList, nightConfig } from "../config/nights.js";
+import { auctionGiftCountForNight, auctionItemsList } from "../config/nights.js";
 import { requestRender } from "../renderLoop.js";
 import { setRoute } from "../router.js";
 import {
@@ -118,7 +118,7 @@ export function render() {
 
   let body = "";
   if (!auction.started) {
-    const giftCount = nightConfig()?.auctionGiftCount ?? items.length;
+    const giftCount = auctionGiftCountForNight(night);
     body = `
       <section class="trivia-card trivia-card--focus auction-hero--intro">
         <h2 class="trivia-q auction-intro">${giftCount} mystery gifts. Zero refunds. Spend it all, because this cash is worthless after tonight.</h2>

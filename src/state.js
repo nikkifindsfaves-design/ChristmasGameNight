@@ -1,5 +1,11 @@
 import { HEADBANDS_MAX_ROUND, headbandsCashForRound } from "./headbandsCash.js";
+import { night1 } from "./data/night1.js";
+import { night2 } from "./data/night2.js";
 import { TUNE_MAX_NOTES } from "./tuneCueTimes.js";
+
+const BUNDLED_NIGHTS = { 1: night1, 2: night2 };
+
+export const MAX_AUCTION_ITEMS = 40;
 
 const STORAGE_KEY = "christmasgamenight-v1";
 
@@ -39,17 +45,60 @@ const defaultNightState = () => ({
   headbandsRoundChecked: [],
 });
 
+const defaultGameSettingsNight = () => ({
+  jarTargetCount: null,
+  auctionItems: null,
+});
+
+function defaultGameSettings() {
+  return { 1: defaultGameSettingsNight(), 2: defaultGameSettingsNight() };
+}
+
+function cloneAuctionItems(items) {
+  return items.map((item) => ({
+    lot: item.lot ?? "",
+    clue: item.clue ?? "",
+    startingBid: item.startingBid ?? 0,
+    minRaise: item.minRaise ?? 25,
+  }));
+}
+
 function loadAll() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { night: null, nights: { 1: defaultNightState(), 2: defaultNightState() } };
-    return JSON.parse(raw);
+    if (!raw) {
+      return {
+        night: null,
+        nights: { 1: defaultNightState(), 2: defaultNightState() },
+        gameSettings: defaultGameSettings(),
+      };
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed.gameSettings) parsed.gameSettings = defaultGameSettings();
+    return parsed;
   } catch {
-    return { night: null, nights: { 1: defaultNightState(), 2: defaultNightState() } };
+    return {
+      night: null,
+      nights: { 1: defaultNightState(), 2: defaultNightState() },
+      gameSettings: defaultGameSettings(),
+    };
   }
 }
 
 let appState = loadAll();
+
+function ensureGameSettingsState() {
+  if (!appState.gameSettings) appState.gameSettings = defaultGameSettings();
+  for (const id of [1, 2]) {
+    const key = String(id);
+    if (!appState.gameSettings[key]) appState.gameSettings[key] = defaultGameSettingsNight();
+    const s = appState.gameSettings[key];
+    if (s.jarTargetCount === undefined) s.jarTargetCount = null;
+    if (s.auctionItems === undefined) s.auctionItems = null;
+  }
+}
+
+ensureGameSettingsState();
 
 function save() {
   try {
@@ -61,6 +110,57 @@ function save() {
 
 export function getState() {
   return appState;
+}
+
+export function getGameSettings(nightId) {
+  ensureGameSettingsState();
+  const s = appState.gameSettings[String(nightId)];
+  return {
+    jarTargetCount: s.jarTargetCount ?? null,
+    auctionItems: s.auctionItems ? cloneAuctionItems(s.auctionItems) : null,
+  };
+}
+
+export function setGameSettings(nightId, partial) {
+  ensureGameSettingsState();
+  const s = appState.gameSettings[String(nightId)];
+  if (partial.jarTargetCount !== undefined) {
+    s.jarTargetCount = partial.jarTargetCount;
+  }
+  if (partial.auctionItems !== undefined) {
+    s.auctionItems =
+      partial.auctionItems === null ? null : cloneAuctionItems(partial.auctionItems);
+  }
+  save();
+}
+
+export function getJarTargetCount(nightId) {
+  ensureGameSettingsState();
+  const v = appState.gameSettings[String(nightId)]?.jarTargetCount;
+  if (v == null) return null;
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n) || n < 1 || n > 999) return null;
+  return n;
+}
+
+export function getEffectiveAuctionItems(nightId) {
+  ensureGameSettingsState();
+  const custom = appState.gameSettings[String(nightId)]?.auctionItems;
+  if (custom && Array.isArray(custom) && custom.length) {
+    return cloneAuctionItems(custom);
+  }
+  const bundled = BUNDLED_NIGHTS[nightId]?.auctionItems ?? [];
+  return cloneAuctionItems(bundled);
+}
+
+export function clampAuctionProgress(nightId) {
+  const night = ensureNight(nightId);
+  const count = getEffectiveAuctionItems(nightId).length;
+  const idx = night.auctionItemIndex ?? 0;
+  if (count > 0 && idx >= count) {
+    night.auctionItemIndex = count;
+    save();
+  }
 }
 
 export function setNight(nightId) {
@@ -468,6 +568,10 @@ export function resetAllData() {
     if (kept && Object.keys(kept).length) n.tuneClips = { ...kept };
     return n;
   };
-  appState = { night: null, nights: { 1: fresh(1), 2: fresh(2) } };
+  appState = {
+    night: null,
+    nights: { 1: fresh(1), 2: fresh(2) },
+    gameSettings: defaultGameSettings(),
+  };
   save();
 }

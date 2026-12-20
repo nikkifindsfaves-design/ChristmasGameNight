@@ -1,6 +1,6 @@
 import { night1 } from "../data/night1.js";
 import { night2 } from "../data/night2.js";
-import { getState } from "../state.js";
+import { getEffectiveAuctionItems, getState } from "../state.js";
 
 export const NIGHTS = { 1: night1, 2: night2 };
 
@@ -37,5 +37,11 @@ export function tuneSongsList() {
 }
 
 export function auctionItemsList() {
-  return nightConfig()?.auctionItems ?? [];
+  const { night } = getState();
+  if (!night) return [];
+  return getEffectiveAuctionItems(night);
+}
+
+export function auctionGiftCountForNight(nightId) {
+  return getEffectiveAuctionItems(nightId).length;
 }

@@ -1,6 +1,7 @@
 import {
   addCash,
   getJarNightState,
+  getJarTargetCount,
   getState,
   resetJarRound,
   setJarCount,
@@ -17,10 +18,6 @@ import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../ui/gameSmithElf.js
 import { bindGameSnowmanHost, gameSnowmanHostOverlayHtml } from "../ui/gameSnowmanHost.js";
 import { JAR_PRIZES } from "../ui/scoreboard.js";
 import { createJarCandyElement, populateJarHeap, runJarRevealAnimation } from "./jar/candy.js";
-
-function rollJarCount() {
-  return 95 + Math.floor(Math.random() * 306);
-}
 
 function getJarCandyKind() {
   return nightConfig()?.jarCandy === "kisses" ? "kisses" : "mms";
@@ -70,6 +67,7 @@ export function render() {
   const jarAnimating = isJarAnimating();
   const revealed = jar.revealed && jar.count != null;
   const countDisplay = revealed || jarAnimating ? (jar.count ?? "—") : "???";
+  const jarTargetSet = getJarTargetCount(night) != null;
 
   const root = el(`
     ${shell(
@@ -119,7 +117,8 @@ export function render() {
           ${
             revealed
               ? `<button type="button" class="btn btn--ghost jar-again" data-action="jar-reset">Count again</button>`
-              : `<button type="button" class="btn btn--primary btn--big jar-how-many" data-action="jar-reveal" ${jarAnimating ? "disabled" : ""}>How many?</button>`
+              : `<button type="button" class="btn btn--primary btn--big jar-how-many" data-action="jar-reveal" ${jarAnimating ? "disabled" : ""}>How many?</button>
+                 ${jarTargetSet ? "" : '<p class="lede muted jar-config-hint">Set the jar count on the home screen under <strong>Game settings</strong>.</p>'}`
           }
         </div>
       </div>
@@ -140,7 +139,11 @@ export function render() {
 
   root.querySelector("[data-action=jar-reveal]")?.addEventListener("click", () => {
     if (isJarAnimating()) return;
-    const target = rollJarCount();
+    const target = getJarTargetCount(night);
+    if (target == null) {
+      alert("Set the jar count first: go Home → Game settings, pick this night, and enter how many candies are in the jar.");
+      return;
+    }
     setJarAnimating(true);
     const counterEl = root.querySelector("[data-jar-counter]");
     if (counterEl) counterEl.textContent = "···";
