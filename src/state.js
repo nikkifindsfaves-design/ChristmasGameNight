@@ -1,4 +1,5 @@
 import { HEADBANDS_MAX_ROUND, headbandsCashForRound } from "./headbandsCash.js";
+import { TUNE_MAX_NOTES } from "./tuneCueTimes.js";
 
 const STORAGE_KEY = "christmasgamenight-v1";
 
@@ -345,7 +346,7 @@ export function setTuneTitleRevealed(nightId, revealed) {
 }
 
 export function setTuneNotesRevealed(nightId, count) {
-  ensureNight(nightId).tuneNotesRevealed = Math.max(0, Math.min(10, count));
+  ensureNight(nightId).tuneNotesRevealed = Math.max(0, Math.min(TUNE_MAX_NOTES, count));
   save();
 }
 

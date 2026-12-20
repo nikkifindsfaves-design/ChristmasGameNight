@@ -6,15 +6,20 @@ import {
   deleteTriviaAwarded,
   getTriviaAwarded,
   hasTriviaAwarded,
+  isSmithGameIntroQueued,
+  isSnowmanGameIntroQueued,
   isTriviaRevealed,
   setTriviaRevealed,
 } from "../session.js";
+import { assetsForGameIntro, assetsForSnowmanGameIntro } from "../config/gameIntros.js";
 import { nightConfig } from "../config/nights.js";
 import { el, escapeHtml } from "../ui/dom.js";
 import { formatCash } from "../ui/format.js";
 import { shell } from "../ui/shell.js";
 import { bindBack } from "../ui/navigation.js";
 import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../ui/gameSmithElf.js";
+import { bindGameSnowmanHost, gameSnowmanHostOverlayHtml } from "../ui/gameSnowmanHost.js";
+import { TRIVIA_TIMER_SECONDS, bindTriviaTimer, stopTriviaTimer } from "../ui/triviaTimer.js";
 
 const UNSCRAMBLE_PREFIX = "Unscramble..\n";
 
@@ -54,6 +59,28 @@ function formatQuestionHtml(question, revealed, answer) {
   return `<p class="trivia-q__text">${escapeHtml(question)}</p>`;
 }
 
+const TRIVIA_GAME_ID = "trivia";
+
+function triviaGameIntroWillPlay(night) {
+  if (night === 1 && assetsForGameIntro(TRIVIA_GAME_ID) && isSmithGameIntroQueued(TRIVIA_GAME_ID)) {
+    return true;
+  }
+  if (night === 2 && assetsForSnowmanGameIntro(TRIVIA_GAME_ID) && isSnowmanGameIntroQueued(TRIVIA_GAME_ID)) {
+    return true;
+  }
+  return false;
+}
+
+function triviaTimerHtml(hidden = true) {
+  const hiddenAttr = hidden ? " hidden" : "";
+  return `
+        <div class="trivia-timer"${hiddenAttr} data-trivia-timer aria-live="polite">
+          <span class="trivia-timer__ring" aria-hidden="true"></span>
+          <span class="trivia-timer__value" data-trivia-timer-value>${TRIVIA_TIMER_SECONDS}</span>
+          <span class="trivia-timer__label">sec</span>
+        </div>`;
+}
+
 export function render() {
   const cfg = nightConfig();
   const { night } = getState();
@@ -66,6 +93,7 @@ export function render() {
   const triviaAwarded = getTriviaAwarded();
   const unscramble = isUnscrambleQuestion(q.question);
   const showAnswerPanel = triviaRevealed && !unscramble;
+  const gameIntroWillPlay = !triviaRevealed && triviaGameIntroWillPlay(night);
 
   const root = el(`
     ${shell(
@@ -76,6 +104,7 @@ export function render() {
         <span class="pill pill--cash">+${formatCash(REWARDS.triviaCorrect)} each correct</span>
       </div>
       <section class="trivia-card trivia-card--focus${unscramble ? " trivia-card--unscramble" : ""}${triviaRevealed ? " trivia-card--revealed" : ""}">
+        ${triviaRevealed ? "" : triviaTimerHtml(gameIntroWillPlay)}
         <div class="trivia-card__body">
           <h2 class="trivia-q">${formatQuestionHtml(q.question, triviaRevealed, q.answer)}</h2>
         </div>
@@ -88,6 +117,7 @@ export function render() {
         }
       </section>
       ${gameSmithElfOverlayHtml()}
+      ${gameSnowmanHostOverlayHtml()}
       `,
       {
         backLabel: "Game menu",
@@ -98,6 +128,7 @@ export function render() {
   `);
 
   root.querySelector("[data-action=reveal]")?.addEventListener("click", () => {
+    stopTriviaTimer();
     setTriviaRevealed(true);
     requestRender();
   });
@@ -130,6 +161,29 @@ export function render() {
   });
 
   bindBack(root, () => setRoute({ name: "menu" }));
-  bindGameSmithElf(root, "trivia");
+
+  const runQuestionTimer = () => {
+    const smithIntro = root.querySelector("[data-game-smith-elf]");
+    const snowIntro = root.querySelector("[data-game-snowman-host]");
+    const introOverlayOpen =
+      Boolean(smithIntro && !smithIntro.hidden) || Boolean(snowIntro && !snowIntro.hidden);
+    if (introOverlayOpen) return;
+    bindTriviaTimer(root, night, index, { revealed: isTriviaRevealed() });
+  };
+
+  if (gameIntroWillPlay) {
+    if (night === 1) {
+      bindGameSmithElf(root, TRIVIA_GAME_ID, { onIntroDismissed: runQuestionTimer });
+      bindGameSnowmanHost(root, TRIVIA_GAME_ID);
+    } else {
+      bindGameSmithElf(root, TRIVIA_GAME_ID);
+      bindGameSnowmanHost(root, TRIVIA_GAME_ID, { onIntroDismissed: runQuestionTimer });
+    }
+  } else {
+    bindGameSmithElf(root, TRIVIA_GAME_ID);
+    bindGameSnowmanHost(root, TRIVIA_GAME_ID);
+    if (!triviaRevealed) runQuestionTimer();
+  }
+
   return root;
 }

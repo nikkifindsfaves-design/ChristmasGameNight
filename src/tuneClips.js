@@ -14,6 +14,7 @@ import {
   putTuneClipAudio,
 } from "./tuneClipStore.js";
 import { night1 } from "./data/night1.js";
+import { night2 } from "./data/night2.js";
 import { loadBundledTuneClip } from "./tuneBundled.js";
 import { buildNoteCueTimes } from "./tuneCueTimes.js";
 
@@ -127,7 +128,10 @@ export async function migrateTuneClipsFixOneSlotOffset() {
 }
 
 /** Move legacy WAV data URLs out of localStorage into IndexedDB. */
-const NIGHT_TUNE_SONGS = { 1: night1.tuneSongs ?? [] };
+const NIGHT_TUNE_SONGS = {
+  1: night1.tuneSongs ?? [],
+  2: night2.tuneSongs ?? [],
+};
 
 /**
  * Re-link IndexedDB audio after "Reset all" cleared localStorage clip metadata.

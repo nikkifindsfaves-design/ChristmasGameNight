@@ -1,4 +1,10 @@
-import { setSmithMenuWelcomePending, setSnowmanMenuWelcomePending } from "../session.js";
+import { KUSTANBORTER_GAME_INTRO_IDS, SMITH_GAME_INTRO_IDS } from "../config/gameIntros.js";
+import {
+  setSmithGameIntroPending,
+  setSmithMenuWelcomePending,
+  setSnowmanGameIntroPending,
+  setSnowmanMenuWelcomePending,
+} from "../session.js";
 import { clearNightSelection, getState } from "../state.js";
 import { nightConfig } from "../config/nights.js";
 import { escapeHtml } from "./dom.js";
@@ -123,6 +129,12 @@ function bindGoHome(root) {
 
 function bindGoAuction(root) {
   root.querySelector("[data-action=go-auction]")?.addEventListener("click", () => {
+    const { night } = getState();
+    if (night === 1 && SMITH_GAME_INTRO_IDS.has("auction")) {
+      setSmithGameIntroPending("auction");
+    } else if (night === 2 && KUSTANBORTER_GAME_INTRO_IDS.has("auction")) {
+      setSnowmanGameIntroPending("auction");
+    }
     setRoute({ name: "auction" });
   });
 }

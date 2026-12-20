@@ -11,7 +11,9 @@ import { el } from "../../ui/dom.js";
 import { shell } from "../../ui/shell.js";
 import { bindBack } from "../../ui/navigation.js";
 import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../../ui/gameSmithElf.js";
+import { bindGameSnowmanHost, gameSnowmanHostOverlayHtml } from "../../ui/gameSnowmanHost.js";
 import { splitPlayersIntoTwoTeams, tuneTeamsHtml } from "../../ui/teams.js";
+import { prepareTuneRecordForSong } from "./recordSession.js";
 
 export function renderTuneSplit() {
   const { night } = getState();
@@ -26,6 +28,9 @@ export function renderTuneSplit() {
       <section class="tune-split panel">
         <h2 class="panel__title">Split teams</h2>
         <p class="lede">Add at least two players on the game menu before splitting teams.</p>
+        <p class="tune-record-link">
+          <button type="button" class="link-btn" data-action="tune-record-setup">Record piano clips</button>
+        </p>
       </section>`
       : `
       <section class="tune-split panel">
@@ -48,10 +53,13 @@ export function renderTuneSplit() {
         </div>`
             : ""
         }
+        <p class="tune-record-link">
+          <button type="button" class="link-btn" data-action="tune-record-setup">Record piano clips</button>
+        </p>
       </section>`;
 
   const root = el(`
-    ${shell("Name That Tune", `${body}${gameSmithElfOverlayHtml()}`, {
+    ${shell("Name That Tune", `${body}${gameSmithElfOverlayHtml()}${gameSnowmanHostOverlayHtml()}`, {
       backLabel: "Game menu",
       layoutClass: "layout--tune",
       scoreboardOptions: hasSplit ? { tuneTeamBoard: true } : {},
@@ -69,7 +77,13 @@ export function renderTuneSplit() {
     setRoute({ name: "tune", step: "play" });
   });
 
+  root.querySelector("[data-action=tune-record-setup]")?.addEventListener("click", () => {
+    prepareTuneRecordForSong(0);
+    setRoute({ name: "tune", step: "record" });
+  });
+
   bindBack(root, () => setRoute({ name: "menu" }));
   bindGameSmithElf(root, "tune");
+  bindGameSnowmanHost(root, "tune");
   return root;
 }

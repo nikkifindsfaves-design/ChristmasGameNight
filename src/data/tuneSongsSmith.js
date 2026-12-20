@@ -23,6 +23,8 @@ const P = {
   Bb4: 466.16,
   B4: 493.88,
   C5: 523.25,
+  Cs5: 554.37,
+  Db5: 554.37,
   D5: 587.33,
   E5: 659.25,
   G5: 783.99,
@@ -174,7 +176,7 @@ export const SMITH_TUNE_SONGS = [
     ],
   },
   {
-    title: "I Don't Want a Lot for Christmas",
+    title: "All I Want for Christmas Is You",
     hint: "Someone doesn't care about the presents.",
     notes: [
       n("E4"),

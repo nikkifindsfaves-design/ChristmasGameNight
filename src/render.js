@@ -31,10 +31,15 @@ const lazyCache = new Map();
 let renderSerial = 0;
 let lastRouteName = null;
 
-const GAME_SMITH_ELF_ROUTES = new Set(["trivia", "jar", "tune", "stub"]);
+const GAME_SMITH_ELF_ROUTES = new Set(["trivia", "jar", "tune", "stub", "auction"]);
+const GAME_SNOWMAN_HOST_ROUTES = new Set(["trivia", "jar", "tune", "stub", "auction"]);
 
 function routeUsesGameSmithElf(name) {
   return GAME_SMITH_ELF_ROUTES.has(name);
+}
+
+function routeUsesGameSnowmanHost(name) {
+  return GAME_SNOWMAN_HOST_ROUTES.has(name);
 }
 
 async function resolvePage(name) {
@@ -88,6 +93,38 @@ export async function renderApp() {
       mod.teardownGameSmithElf();
     } catch {
       /* game elf module may not have loaded yet */
+    }
+  }
+  if (routeUsesGameSnowmanHost(lastRouteName) && !routeUsesGameSnowmanHost(route.name)) {
+    try {
+      const mod = await import("./ui/gameSnowmanHost.js");
+      mod.teardownGameSnowmanHost();
+    } catch {
+      /* game snowman module may not have loaded yet */
+    }
+  }
+  if (lastRouteName === "trivia" && route.name !== "trivia") {
+    try {
+      const mod = await import("./ui/triviaTimer.js");
+      mod.teardownTriviaTimer();
+    } catch {
+      /* trivia timer module may not have loaded yet */
+    }
+  }
+  if (lastRouteName === "jar" && route.name !== "jar") {
+    try {
+      const mod = await import("./pages/jar/jarRevealAudio.js");
+      mod.teardownJarRevealAudio();
+    } catch {
+      /* jar reveal audio module may not have loaded yet */
+    }
+  }
+  if (lastRouteName === "auction" && route.name !== "auction") {
+    try {
+      const mod = await import("./pages/auctionBedAudio.js");
+      mod.teardownAuctionBed();
+    } catch {
+      /* auction bed audio module may not have loaded yet */
     }
   }
   lastRouteName = route.name;

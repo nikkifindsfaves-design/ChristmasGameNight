@@ -6,7 +6,12 @@ import {
 } from "./appAudio.js";
 import { schedulePianoNote } from "./tunePiano.js";
 import { preloadSamplesForNotes } from "./tuneSamplePiano.js";
-import { buildNoteCueTimes, boundsFromCueTimes, normalizeNoteCount } from "./tuneCueTimes.js";
+import {
+  buildNoteCueTimes,
+  boundsFromCueTimes,
+  normalizeNoteCount,
+  TUNE_MAX_NOTES,
+} from "./tuneCueTimes.js";
 
 export { TUNE_MASTER_GAIN };
 
@@ -102,7 +107,7 @@ async function playClipSegment(audioSrc, notes, count, opts = {}, clipMeta = {})
 }
 
 function synthPlaybackDuration(notes, count, opts) {
-  const total = Math.min(Math.max(1, count), notes.length, 10);
+  const total = Math.min(Math.max(1, count), notes.length, TUNE_MAX_NOTES);
   const startIdx = opts.onlyLatest ? total - 1 : 0;
   const segLen = (n) => (n?.dur ?? 0) + (n?.gap ?? 0.07);
   let ms = 80;
@@ -120,7 +125,7 @@ export async function playTuneNotes(notes, count, opts = {}) {
   await resumeTuneAudio();
   stopClipPlayback();
   await preloadSamplesForNotes(ctx, notes);
-  const total = Math.min(Math.max(1, count), notes.length, 10);
+  const total = Math.min(Math.max(1, count), notes.length, TUNE_MAX_NOTES);
   const startIdx = opts.onlyLatest ? total - 1 : 0;
   const endIdx = total;
 
@@ -167,7 +172,7 @@ const TUNE_CASH_BY_NOTES = {
 };
 
 export function cashForNotesPlayed(notesPlayed) {
-  const n = Math.max(1, Math.min(10, Math.floor(notesPlayed)));
+  const n = Math.max(1, Math.min(TUNE_MAX_NOTES, Math.floor(notesPlayed)));
   if (n >= 6) return 25;
   return TUNE_CASH_BY_NOTES[n];
 }

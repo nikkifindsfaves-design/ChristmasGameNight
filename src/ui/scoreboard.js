@@ -2,6 +2,7 @@ import {
   advanceAuctionItem,
   applyAuctionWin,
   clearNightRoster,
+  getAuctionState,
   getNightData,
   getState,
   getTuneRound,
@@ -19,6 +20,7 @@ import {
   setCashBoardEditing,
 } from "../session.js";
 import { escapeHtml } from "./dom.js";
+import { startNextAuctionBed, stopAuctionBed } from "../pages/auctionBedAudio.js";
 import { formatCash } from "./format.js";
 import { tuneTeamScoreboardBody } from "./scoreboardTune.js";
 
@@ -253,7 +255,13 @@ export function bindScoreboardActions(root) {
       return;
     }
     setAuctionAwaitingSettlement(false);
-    advanceAuctionItem(night, auctionItemsList().length);
+    const itemCount = auctionItemsList().length;
+    advanceAuctionItem(night, itemCount);
+    if (getAuctionState(night).itemIndex >= itemCount) {
+      stopAuctionBed();
+    } else {
+      void startNextAuctionBed();
+    }
     requestRender();
   });
 

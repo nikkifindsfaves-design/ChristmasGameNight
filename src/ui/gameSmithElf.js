@@ -41,8 +41,10 @@ function dismissGameIntro(root) {
  * Smith walk/talk intro for Night 1 games (plays when opened from the game menu).
  * @param {HTMLElement} root Game page root.
  * @param {string} gameId Config id (`trivia`, `jar`, `tune`, `placeholder`, …).
+ * @param {{ onIntroDismissed?: () => void }} [options]
  */
-export function bindGameSmithElf(root, gameId) {
+export function bindGameSmithElf(root, gameId, options = {}) {
+  const { onIntroDismissed } = options;
   const overlay = root.querySelector("[data-game-smith-elf]");
   const mount = root.querySelector("[data-game-smith-elf-mount]");
   if (!mount || !overlay) return;
@@ -55,6 +57,14 @@ export function bindGameSmithElf(root, gameId) {
 
   const shouldAutoplay = takeSmithGameIntroPending(gameId);
   if (!shouldAutoplay) {
+    if (gameElf?.root) {
+      overlay.hidden = false;
+      mount.replaceChildren(gameElf.root);
+      root.querySelector("[data-action=smith-elf-skip]")?.addEventListener("click", () => {
+        void gameElf?.skipWelcome();
+      });
+      return;
+    }
     hideGameElfOverlay(root);
     return;
   }
@@ -69,6 +79,7 @@ export function bindGameSmithElf(root, gameId) {
 
   const onWelcomeComplete = () => {
     dismissGameIntro(root);
+    onIntroDismissed?.();
   };
 
   if (gameElf) {

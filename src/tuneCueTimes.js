@@ -1,6 +1,9 @@
 /** Must match renderNotesToDataUrl lead-in in tuneWav.js */
 export const CLIP_LEAD_IN = 0.08;
 
+/** Max notes per song in record UI and during play. */
+export const TUNE_MAX_NOTES = 15;
+
 export function theoreticalClipDuration(notes) {
   let t = CLIP_LEAD_IN;
   for (const n of notes) {
@@ -26,7 +29,7 @@ export function buildNoteCueTimes(notes) {
   return { noteStarts, noteEnds };
 }
 
-export function normalizeNoteCount(count, maxNotes = 10) {
+export function normalizeNoteCount(count, maxNotes = TUNE_MAX_NOTES) {
   const n = Math.floor(Number(count));
   if (!Number.isFinite(n)) return 1;
   return Math.min(maxNotes, Math.max(1, n));

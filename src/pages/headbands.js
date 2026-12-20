@@ -16,6 +16,7 @@ import { bindBack } from "../ui/navigation.js";
 import { manualGameRulesPanelHtml, stubPayoutsHtml } from "../ui/rules.js";
 import { shell } from "../ui/shell.js";
 import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../ui/gameSmithElf.js";
+import { bindGameSnowmanHost, gameSnowmanHostOverlayHtml } from "../ui/gameSnowmanHost.js";
 
 const ROUND_TITLES = [
   "",
@@ -139,7 +140,7 @@ export function renderHeadbands() {
     body = setupBody(mysteryRules, players);
   }
 
-  const root = el(`${shell(title, `${body}${gameSmithElfOverlayHtml()}`, { backLabel: "Game menu" })}`);
+  const root = el(`${shell(title, `${body}${gameSmithElfOverlayHtml()}${gameSnowmanHostOverlayHtml()}`, { backLabel: "Game menu" })}`);
 
   root.querySelectorAll("[data-action=headbands-start]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -165,5 +166,6 @@ export function renderHeadbands() {
 
   bindBack(root, () => setRoute({ name: "menu" }));
   bindGameSmithElf(root, "placeholder");
+  bindGameSnowmanHost(root, "placeholder");
   return root;
 }

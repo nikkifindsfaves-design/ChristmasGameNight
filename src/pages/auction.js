@@ -8,14 +8,29 @@ import {
 } from "../state.js";
 import {
   isAuctionAwaitingSettlement,
+  isSmithGameIntroQueued,
+  isSnowmanGameIntroQueued,
   setAuctionAwaitingSettlement,
   setCashBoardEditing,
 } from "../session.js";
+import { assetsForGameIntro, assetsForSnowmanGameIntro } from "../config/gameIntros.js";
 import { el, escapeHtml } from "../ui/dom.js";
 import { formatCash } from "../ui/format.js";
 import { bindBack } from "../ui/navigation.js";
 import { shell } from "../ui/shell.js";
+import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../ui/gameSmithElf.js";
+import { bindGameSnowmanHost, gameSnowmanHostOverlayHtml } from "../ui/gameSnowmanHost.js";
 
+import {
+  armAuctionBedIntroDelay,
+  beginAuctionBedFromIntroClick,
+  isAuctionBedPlaying,
+  startNextAuctionBed,
+  stopAuctionBed,
+} from "./auctionBedAudio.js";
+import { playAuctionGavelSound } from "./auctionGavelAudio.js";
+
+const AUCTION_GAME_ID = "auction";
 const AUCTION_PRESENT_WRAPPED = "/wrapped.png";
 const AUCTION_PRESENT_UNWRAPPED = "/unwrapped.png";
 
@@ -72,6 +87,26 @@ function auctionStageHtml(cardHtml, presentsHtml) {
   return `<div class="auction-stage">${cardHtml}${presentsHtml}</div>`;
 }
 
+function auctionGameIntroWillPlay(night) {
+  if (night === 1 && assetsForGameIntro(AUCTION_GAME_ID) && isSmithGameIntroQueued(AUCTION_GAME_ID)) {
+    return true;
+  }
+  if (night === 2 && assetsForSnowmanGameIntro(AUCTION_GAME_ID) && isSnowmanGameIntroQueued(AUCTION_GAME_ID)) {
+    return true;
+  }
+  return false;
+}
+
+function tryStartAuctionBed() {
+  if (isAuctionBedPlaying()) return;
+  void startNextAuctionBed();
+}
+
+function armAuctionBedAfterHost() {
+  if (getAuctionState(getState().night).started) return;
+  armAuctionBedIntroDelay();
+}
+
 export function render() {
   const { night } = getState();
   const items = auctionItemsList();
@@ -115,7 +150,7 @@ export function render() {
   const defaultBid = awaiting && current?.startingBid != null ? current.startingBid : null;
 
   const root = el(`
-    ${shell("Auction", body, {
+    ${shell("Auction", `${body}${gameSmithElfOverlayHtml()}${gameSnowmanHostOverlayHtml()}`, {
       backLabel: "Game menu",
       layoutClass: "layout--trivia",
       scoreboardOptions: defaultBid != null ? { auctionDefaultBid: defaultBid } : {},
@@ -123,11 +158,15 @@ export function render() {
   `);
 
   root.querySelector("[data-action=start-auction]")?.addEventListener("click", () => {
+    beginAuctionBedFromIntroClick();
+    tryStartAuctionBed();
     startAuction(night);
     requestRender();
   });
 
   root.querySelector("[data-action=close-bidding]")?.addEventListener("click", () => {
+    stopAuctionBed();
+    void playAuctionGavelSound();
     setCashBoardEditing(false);
     setAuctionAwaitingSettlement(true);
     requestRender();
@@ -138,5 +177,38 @@ export function render() {
   });
 
   bindBack(root, () => setRoute({ name: "menu" }));
+
+  const gameIntroWillPlay = auctionGameIntroWillPlay(night);
+
+  const maybeArmBedAfterHost = () => {
+    const smithIntro = root.querySelector("[data-game-smith-elf]");
+    const snowIntro = root.querySelector("[data-game-snowman-host]");
+    const introOverlayOpen =
+      Boolean(smithIntro && !smithIntro.hidden) || Boolean(snowIntro && !snowIntro.hidden);
+    if (introOverlayOpen) return;
+    armAuctionBedAfterHost();
+  };
+
+  if (gameIntroWillPlay) {
+    if (night === 1) {
+      bindGameSmithElf(root, AUCTION_GAME_ID, { onIntroDismissed: maybeArmBedAfterHost });
+      bindGameSnowmanHost(root, AUCTION_GAME_ID);
+    } else {
+      bindGameSmithElf(root, AUCTION_GAME_ID);
+      bindGameSnowmanHost(root, AUCTION_GAME_ID, { onIntroDismissed: maybeArmBedAfterHost });
+    }
+  } else {
+    bindGameSmithElf(root, AUCTION_GAME_ID);
+    bindGameSnowmanHost(root, AUCTION_GAME_ID);
+    const smithIntro = root.querySelector("[data-game-smith-elf]");
+    const snowIntro = root.querySelector("[data-game-snowman-host]");
+    const introOpen =
+      Boolean(smithIntro && !smithIntro.hidden) || Boolean(snowIntro && !snowIntro.hidden);
+    if (!auction.started && !complete && !introOpen) armAuctionBedIntroDelay();
+    else if (auction.started && !complete && !awaiting) tryStartAuctionBed();
+  }
+
+  if (complete) stopAuctionBed();
+
   return root;
 }

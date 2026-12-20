@@ -27,6 +27,8 @@ export const SAMPLE_FILE = {
   Bb4: "Bb4",
   B4: "B4",
   C5: "C5",
+  Cs5: "Db5",
+  Db5: "Db5",
   D5: "D5",
   Ds5: "Eb5",
   E5: "E5",

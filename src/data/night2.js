@@ -1,9 +1,11 @@
 import { KUSTANBORTER_AUCTION_ITEMS } from "./auctionItemsKustanborter.js";
+import { KUSTANBORTER_TUNE_SONGS } from "./tuneSongsKustanborter.js";
 
 export const night2 = {
   id: 2,
   label: "The Kustanborter Kringle Klash",
-  jarCandy: "kisses",
+  jarCandy: "mms",
+  tuneSongs: KUSTANBORTER_TUNE_SONGS,
   pictionaryTeamCash: [
     { label: "Guessed in 30 seconds or less", amount: 150 },
     { label: "31 to 60 seconds", amount: 100 },
@@ -28,7 +30,7 @@ export const night2 = {
   games: [
     { id: "trivia", name: "Christmas Trivia", icon: "❓" },
     { id: "jar", name: "Guess the Jar", icon: "🫙" },
-    { id: "pictionary", name: "Christmas Pictionary", icon: "🎨" },
+    { id: "tune", name: "Name That Tune", icon: "🎵" },
     { id: "placeholder", name: "Headbandz - Christmas Tunes", icon: "🎁" },
   ],
   auctionGiftCount: 31,

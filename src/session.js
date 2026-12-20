@@ -12,6 +12,8 @@ let smithMenuWelcomeDismissed = false;
 let smithGameIntroPending = null;
 let snowmanMenuWelcomePending = false;
 let snowmanMenuWelcomeDismissed = false;
+/** Game id when Kringle Klash should play a game intro on next mount (set from menu only). */
+let snowmanGameIntroPending = null;
 
 export function isCashBoardEditing() {
   return cashBoardEditing;
@@ -110,6 +112,10 @@ export function takeSmithGameIntroPending(gameId) {
   return true;
 }
 
+export function isSmithGameIntroQueued(gameId) {
+  return smithGameIntroPending === gameId;
+}
+
 /** True after choosing Kringle Klash until the menu welcome audio has started. */
 export function isSnowmanMenuWelcomePending() {
   return snowmanMenuWelcomePending;
@@ -132,4 +138,19 @@ export function consumeSnowmanMenuWelcomePending() {
   if (!snowmanMenuWelcomePending) return false;
   snowmanMenuWelcomePending = false;
   return true;
+}
+
+export function setSnowmanGameIntroPending(gameId) {
+  snowmanGameIntroPending = gameId;
+}
+
+/** @returns {boolean} True if this game was queued from the menu and the flag is cleared. */
+export function takeSnowmanGameIntroPending(gameId) {
+  if (snowmanGameIntroPending !== gameId) return false;
+  snowmanGameIntroPending = null;
+  return true;
+}
+
+export function isSnowmanGameIntroQueued(gameId) {
+  return snowmanGameIntroPending === gameId;
 }

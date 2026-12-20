@@ -17,8 +17,10 @@ import { formatCash } from "../../ui/format.js";
 import { shell } from "../../ui/shell.js";
 import { bindBack } from "../../ui/navigation.js";
 import { teardownGameSmithElf } from "../../ui/gameSmithElf.js";
+import { teardownGameSnowmanHost } from "../../ui/gameSnowmanHost.js";
 import { resolveTuneClip } from "../../tuneClips.js";
 import { cashForNotesPlayed, playTuneRound, resumeTuneAudio } from "../../tuneAudio.js";
+import { TUNE_MAX_NOTES } from "../../tuneCueTimes.js";
 import { prepareTuneRecordForSong } from "./recordSession.js";
 
 function tuneWinnerSummary(night) {
@@ -45,22 +47,37 @@ function tuneWinnerSummary(night) {
 
 export function renderTunePlay() {
   teardownGameSmithElf();
+  teardownGameSnowmanHost();
   const { night } = getState();
   const teams = getTuneTeams(night);
   const songs = tuneSongsList();
   const round = getTuneRound(night);
-  const allDone = songs.length === 0 || round.songIndex >= songs.length;
+  const noSongsConfigured = songs.length === 0;
+  const allDone = noSongsConfigured || round.songIndex >= songs.length;
+  const gameFinished = !noSongsConfigured && round.songIndex >= songs.length;
   const songIndex = allDone ? 0 : round.songIndex;
-  const song = allDone ? null : songs[songIndex];
+  const song = noSongsConfigured || allDone ? null : songs[songIndex];
   const notesRevealed = round.notesRevealed;
   const titleRevealed = round.titleRevealed;
   const prize = notesRevealed > 0 ? cashForNotesPlayed(notesRevealed) : "—";
   const tunePrize = notesRevealed > 0 ? cashForNotesPlayed(notesRevealed) : 0;
 
-  const winner = allDone ? tuneWinnerSummary(night) : null;
+  const winner = gameFinished ? tuneWinnerSummary(night) : null;
 
-  const body = allDone
+  const body = noSongsConfigured
     ? `
+      <section class="panel tune-play tune-play--setup">
+        <h2 class="panel__title">Name That Tune — setup</h2>
+        <p class="lede">No songs in the list yet. Add each song to <strong>src/data/tuneSongsKustanborter.js</strong> with a title, hint, and <code>notes: []</code> if you only use recorded clips.</p>
+        <p class="muted">After songs are in the file, use <strong>Record piano clips</strong> to type pitches and tap the rhythm, same as Smith night.</p>
+        <button type="button" class="btn btn--primary btn--big" data-action="tune-record-go">Record piano clips</button>
+        <div class="tune-play__footer">
+          <button type="button" class="btn btn--ghost" data-action="tune-teams">Teams</button>
+          <button type="button" class="btn btn--secondary" data-action="tune-menu">Game menu</button>
+        </div>
+      </section>`
+    : gameFinished
+      ? `
       <section class="panel tune-play tune-play--done">
         <h2 class="panel__title">Name That Tune — complete!</h2>
         <p class="tune-winner__headline">${escapeHtml(winner.headline)}</p>
@@ -89,13 +106,13 @@ export function renderTunePlay() {
         }
         <div class="tune-play__controls panel tune-play__panel">
           <label class="field tune-field">
-            <span class="field__label">Notes to play (1–10)</span>
+            <span class="field__label">Notes to play (1–${TUNE_MAX_NOTES})</span>
             <div class="tune-play__row">
               <input
                 type="number"
                 class="input tune-input"
                 min="1"
-                max="10"
+                max="${TUNE_MAX_NOTES}"
                 value="${notesRevealed || 1}"
                 data-tune-count
               />
@@ -132,7 +149,7 @@ export function renderTunePlay() {
       layoutClass: "layout--tune",
       scoreboardOptions: {
         tuneTeamBoard: true,
-        tuneScoring: !allDone,
+        tuneScoring: !noSongsConfigured && !gameFinished,
         tuneNotesRevealed: notesRevealed,
         tunePrize,
       },
@@ -144,7 +161,7 @@ export function renderTunePlay() {
     const input = root.querySelector("[data-tune-count]");
     const raw = Number(input?.value);
     if (!Number.isFinite(raw)) return 0;
-    return Math.max(1, Math.min(10, Math.floor(raw)));
+    return Math.max(1, Math.min(TUNE_MAX_NOTES, Math.floor(raw)));
   };
 
   const playTuneNotesOnce = async (count, opts) => {

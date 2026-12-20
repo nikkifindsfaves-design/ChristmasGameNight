@@ -2,8 +2,8 @@ import { gameCardThumbnail, nightConfig } from "../config/nights.js";
 import { setRoute } from "../router.js";
 import { getState } from "../state.js";
 import { el, escapeHtml } from "../ui/dom.js";
-import { SMITH_GAME_INTRO_IDS } from "../config/gameIntros.js";
-import { setSmithGameIntroPending } from "../session.js";
+import { KUSTANBORTER_GAME_INTRO_IDS, SMITH_GAME_INTRO_IDS } from "../config/gameIntros.js";
+import { setSmithGameIntroPending, setSnowmanGameIntroPending } from "../session.js";
 import { bindMenuSmithElf } from "../ui/menuSmithElf.js";
 import { bindMenuSnowmanHost } from "../ui/menuSnowmanHost.js";
 import { shell } from "../ui/shell.js";
@@ -92,6 +92,9 @@ export function render() {
       const id = btn.dataset.game;
       if (smithMenu && SMITH_GAME_INTRO_IDS.has(id)) {
         setSmithGameIntroPending(id);
+      }
+      if (snowmanMenu && KUSTANBORTER_GAME_INTRO_IDS.has(id)) {
+        setSnowmanGameIntroPending(id);
       }
       if (id === "trivia") setRoute({ name: "trivia" });
       else if (id === "jar") setRoute({ name: "jar" });

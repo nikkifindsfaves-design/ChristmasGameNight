@@ -13,11 +13,12 @@ import {
   setTuneClip,
 } from "../../tuneClips.js";
 import { playTuneRound } from "../../tuneAudio.js";
-import { buildNoteCueTimes } from "../../tuneCueTimes.js";
+import { buildNoteCueTimes, TUNE_MAX_NOTES } from "../../tuneCueTimes.js";
 import { applyRhythmFromHolds, freqToNoteName, notesToText } from "../../tuneNotes.js";
 import { renderNotesToDataUrl } from "../../tuneWav.js";
 import {
   attachTuneRecordKeyHandler,
+  detachTuneRecordKeyHandler,
   parseNotesFromTextarea,
   rhythmCaptured,
   selectTuneRecordSong,
@@ -27,9 +28,38 @@ import {
 } from "./recordSession.js";
 
 export function renderTuneRecord() {
-  stopTuneRecordListener();
+  detachTuneRecordKeyHandler();
   const { night } = getState();
   const songs = tuneSongsList();
+
+  if (!songs.length) {
+    const emptyBody = `
+      <section class="panel tune-record">
+        <h2 class="panel__title">Record song clips</h2>
+        <p class="lede">Add songs first so each clip has a slot (title + hint). Edit <strong>src/data/tuneSongsKustanborter.js</strong> for Kustanborter night, or <strong>src/data/tuneSongsSmith.js</strong> for Smith night.</p>
+        <p class="muted tune-record__example">Example entry:<br /><code>{ title: "My Song", hint: "A short clue", notes: [] }</code></p>
+        <div class="tune-record__footer">
+          <button type="button" class="btn btn--ghost" data-action="tune-record-done">Back</button>
+          <button type="button" class="btn btn--secondary" data-action="tune-menu">Game menu</button>
+        </div>
+      </section>`;
+    const emptyRoot = el(
+      `${shell("Record clips", emptyBody, { backLabel: "Game menu", layoutClass: "layout--tune" })}`
+    );
+    emptyRoot.querySelector("[data-action=tune-record-done]")?.addEventListener("click", () => {
+      setRoute({ name: "tune", step: "play" });
+    });
+    emptyRoot.querySelector("[data-action=tune-menu]")?.addEventListener("click", () => {
+      stopTuneRecordListener();
+      setRoute({ name: "menu" });
+    });
+    bindBack(emptyRoot, () => {
+      stopTuneRecordListener();
+      setRoute({ name: "menu" });
+    });
+    return emptyRoot;
+  }
+
   const idx = Math.min(Math.max(0, tuneRecord.songIndex), Math.max(0, songs.length - 1));
   const song = songs[idx];
   const saved = getTuneClip(night, idx);
@@ -50,7 +80,7 @@ export function renderTuneRecord() {
 
   const parsedForUi = parseNotesFromTextarea(tuneRecord.noteText);
   if (!parsedForUi.error && parsedForUi.notes.length) {
-    tuneRecord.draftNotes = parsedForUi.notes.slice(0, 10);
+    tuneRecord.draftNotes = parsedForUi.notes.slice(0, TUNE_MAX_NOTES);
   }
 
   const tapTarget = tuneRecord.draftNotes.length;
@@ -66,7 +96,7 @@ export function renderTuneRecord() {
         ? `Fix notes: ${escapeHtml(notesFieldError)} (use names like E4, F#4, Bb3)`
         : tapTarget
           ? `Type your notes, then <strong>Start tapping</strong>: hold space for each note (${tapTarget} total), release between notes.`
-          : "Enter note names above (e.g. E4 G4 C5), up to 10 notes.";
+          : `Enter note names above (e.g. E4 G4 C5), up to ${TUNE_MAX_NOTES} notes.`;
 
   const body = `
     <section class="panel tune-record">
@@ -128,7 +158,7 @@ export function renderTuneRecord() {
     tuneRecord.noteText = text;
     const { notes, error } = parseNotesFromTextarea(text);
     if (error) return error;
-    tuneRecord.draftNotes = notes.slice(0, 10);
+    tuneRecord.draftNotes = notes.slice(0, TUNE_MAX_NOTES);
     return null;
   };
 
@@ -155,7 +185,7 @@ export function renderTuneRecord() {
     tuneRecord.noteText = text;
     const { notes, error } = parseNotesFromTextarea(text);
     if (!error && notes.length) {
-      tuneRecord.draftNotes = notes.slice(0, 10);
+      tuneRecord.draftNotes = notes.slice(0, TUNE_MAX_NOTES);
       tuneRecord.holds = [];
       tuneRecord.pendingClip = null;
     } else if (error) {
@@ -181,6 +211,7 @@ export function renderTuneRecord() {
       return;
     }
     startTuneRecordListening();
+    attachTuneRecordKeyHandler(root);
     requestRender();
   });
 
@@ -202,7 +233,7 @@ export function renderTuneRecord() {
       const cues = buildNoteCueTimes(notes);
       const clip = { notes, audioDataUrl, ...cues };
       tuneRecord.pendingClip = clip;
-      await playTuneRound(clip, notes, Math.min(10, notes.length));
+      await playTuneRound(clip, notes, Math.min(TUNE_MAX_NOTES, notes.length));
       requestRender();
     } catch {
       alert("Could not preview clip.");
@@ -249,7 +280,7 @@ export function renderTuneRecord() {
   root.querySelector("[data-action=tune-preview-saved]")?.addEventListener("click", async () => {
     const clip = await resolveTuneClip(night, idx);
     if (!clip?.audioDataUrl) return;
-    await playTuneRound(clip, [], Math.min(10, clip.notes.length));
+    await playTuneRound(clip, [], Math.min(TUNE_MAX_NOTES, clip.notes.length));
   });
 
   root.querySelector("[data-action=tune-clip-clear]")?.addEventListener("click", async () => {

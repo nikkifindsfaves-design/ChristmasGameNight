@@ -1,3 +1,11 @@
+import {
+  JAR_REVEAL_DURATION_MS,
+  jarRevealAnimationProgress,
+  jarRevealElapsedMs,
+  playJarRevealClip,
+  stopJarRevealClip,
+} from "./jarRevealAudio.js";
+
 function randomMmVariant() {
   return Math.random() < 0.5 ? "jar-mm--red" : "jar-mm--green";
 }
@@ -89,19 +97,36 @@ export function runJarRevealAnimation(root, targetCount, candyKind, onComplete, 
   const rainEl = root.querySelector("[data-jar-rain]");
   const scene = root.querySelector(".jar-scene");
   const btn = root.querySelector("[data-action=jar-reveal]");
-  if (!counterEl || !heapEl || !rainEl) return;
+  if (!counterEl || !heapEl || !rainEl) {
+    stopJarRevealClip();
+    return;
+  }
 
   setJarAnimating(true);
   scene?.classList.add("jar-scene--filling");
   btn?.setAttribute("disabled", "disabled");
   heapEl.replaceChildren();
 
-  const duration = 4000;
-  const start = performance.now();
   let spawnTimer = 0;
   const spawnInterval = candyKind === "kisses" ? 52 : 46;
   let fillLevel = 0;
   let lastPackedLevel = 0;
+  let finished = false;
+  let audioDriven = false;
+  let fallbackStart = 0;
+
+  function finishReveal() {
+    if (finished) return;
+    finished = true;
+    counterEl.textContent = String(targetCount);
+    counterEl.classList.remove("jar-counter--spin");
+    populateJarHeap(heapEl, 1, candyKind);
+    scene?.classList.remove("jar-scene--filling");
+    scene?.classList.add("jar-scene--done");
+    stopJarRevealClip();
+    setJarAnimating(false);
+    onComplete();
+  }
 
   function spawnCandy() {
     const dot = createJarCandyElement(candyKind, candyKind === "kisses" ? 12 : 14);
@@ -114,9 +139,25 @@ export function runJarRevealAnimation(root, targetCount, candyKind, onComplete, 
     dot.addEventListener("animationend", () => dot.remove());
   }
 
-  function frame(now) {
-    const elapsed = now - start;
-    const t = Math.min(1, elapsed / duration);
+  function timeline() {
+    if (audioDriven) {
+      const t = jarRevealAnimationProgress();
+      const elapsed = jarRevealElapsedMs();
+      if (t != null && elapsed != null) return { t, elapsed };
+    }
+    const elapsed = performance.now() - fallbackStart;
+    return { t: Math.min(1, elapsed / JAR_REVEAL_DURATION_MS), elapsed };
+  }
+
+  function frame() {
+    if (finished) return;
+
+    const { t, elapsed } = timeline();
+
+    if (!audioDriven && t >= 1) {
+      finishReveal();
+      return;
+    }
 
     fillLevel = t < 0.94 ? (t / 0.94) ** 0.92 : 1;
 
@@ -145,18 +186,13 @@ export function runJarRevealAnimation(root, targetCount, candyKind, onComplete, 
       }
     }
 
-    if (t < 1) {
-      requestAnimationFrame(frame);
-    } else {
-      counterEl.textContent = String(targetCount);
-      counterEl.classList.remove("jar-counter--spin");
-      populateJarHeap(heapEl, 1, candyKind);
-      scene?.classList.remove("jar-scene--filling");
-      scene?.classList.add("jar-scene--done");
-      setJarAnimating(false);
-      onComplete();
-    }
+    requestAnimationFrame(frame);
   }
 
-  requestAnimationFrame(frame);
+  void playJarRevealClip(finishReveal).then((playing) => {
+    audioDriven = playing;
+    fallbackStart = performance.now();
+    spawnTimer = 0;
+    requestAnimationFrame(frame);
+  });
 }

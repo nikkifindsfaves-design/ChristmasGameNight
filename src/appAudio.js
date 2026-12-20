@@ -42,14 +42,18 @@ export async function resumeAppAudio() {
 /**
  * Send an HTML media element through the same Web Audio output as Name That Tune.
  * @param {HTMLMediaElement} mediaEl
+ * @param {number} [elementGain=1] Per-clip boost (does not change master or other sources).
  */
-export function connectMediaElementToAppAudio(mediaEl) {
+export function connectMediaElementToAppAudio(mediaEl, elementGain = 1) {
   if (!(mediaEl instanceof HTMLMediaElement) || connectedMedia.has(mediaEl)) return;
 
   const ctx = getAppAudioContext();
   try {
     const source = ctx.createMediaElementSource(mediaEl);
-    source.connect(getAppMasterGain());
+    const gain = ctx.createGain();
+    gain.gain.value = elementGain;
+    source.connect(gain);
+    gain.connect(getAppMasterGain());
     connectedMedia.add(mediaEl);
   } catch {
     // Element already has a MediaElementSource; leave native playback as-is.

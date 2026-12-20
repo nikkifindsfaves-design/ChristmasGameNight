@@ -14,6 +14,7 @@ import { el, escapeHtml } from "../ui/dom.js";
 import { shell } from "../ui/shell.js";
 import { bindBack } from "../ui/navigation.js";
 import { bindGameSmithElf, gameSmithElfOverlayHtml } from "../ui/gameSmithElf.js";
+import { bindGameSnowmanHost, gameSnowmanHostOverlayHtml } from "../ui/gameSnowmanHost.js";
 import { JAR_PRIZES } from "../ui/scoreboard.js";
 import { createJarCandyElement, populateJarHeap, runJarRevealAnimation } from "./jar/candy.js";
 
@@ -123,6 +124,7 @@ export function render() {
         </div>
       </div>
       ${gameSmithElfOverlayHtml()}
+      ${gameSnowmanHostOverlayHtml()}
       `,
       {
         backLabel: "Game menu",
@@ -170,5 +172,6 @@ export function render() {
 
   bindBack(root, () => setRoute({ name: "menu" }));
   bindGameSmithElf(root, "jar");
+  bindGameSnowmanHost(root, "jar");
   return root;
 }

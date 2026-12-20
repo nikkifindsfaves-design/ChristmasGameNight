@@ -63,3 +63,12 @@ export const SNOWMAN_MENU_WELCOME_ASSETS = {
   /** Walk PNGs are already 1122×1402; skip elf-style rescaling. */
   plateWalkFrames: false,
 };
+
+/** Shared snowman walk/mouth/master with per-game Rhubarb audio under `public/audio/Snowman/`. */
+export function snowmanTalkingAssetsForGame(audioFile, jsonFile) {
+  return {
+    ...SNOWMAN_MENU_WELCOME_ASSETS,
+    audioSrc: publicAsset(`audio/Snowman/${audioFile}`),
+    timingUrl: publicAsset(`audio/Snowman/${jsonFile}`),
+  };
+}

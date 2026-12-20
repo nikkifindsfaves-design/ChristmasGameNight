@@ -418,13 +418,15 @@ body {
 /* Smith host: out-of-flow overlay (does not affect game layout) */
 .menu-smith-elf-overlay[hidden],
 .game-smith-elf-overlay[hidden],
-.menu-snowman-host-overlay[hidden] {
+.menu-snowman-host-overlay[hidden],
+.game-snowman-host-overlay[hidden] {
   display: none !important;
 }
 
 .menu-smith-elf-overlay,
 .game-smith-elf-overlay,
-.menu-snowman-host-overlay {
+.menu-snowman-host-overlay,
+.game-snowman-host-overlay {
   position: absolute;
   left: 0;
   bottom: 0.35rem;
@@ -441,7 +443,8 @@ body {
 
 .menu-smith-elf-overlay__mount,
 .game-smith-elf-overlay__mount,
-.menu-snowman-host-overlay__mount {
+.menu-snowman-host-overlay__mount,
+.game-snowman-host-overlay__mount {
   flex: 1 1 auto;
   width: 100%;
   min-height: 0;
@@ -457,7 +460,9 @@ body {
 .game-smith-elf-overlay .game-smith-elf__anim.smith-elf-talking,
 .game-smith-elf-overlay .smith-elf-talking,
 .menu-snowman-host-overlay .menu-snowman-host__anim.smith-elf-talking,
-.menu-snowman-host-overlay .smith-elf-talking {
+.menu-snowman-host-overlay .smith-elf-talking,
+.game-snowman-host-overlay .game-snowman-host__anim.smith-elf-talking,
+.game-snowman-host-overlay .smith-elf-talking {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -466,19 +471,22 @@ body {
 
 .menu-smith-elf-overlay .smith-elf-talking__stage,
 .game-smith-elf-overlay .smith-elf-talking__stage,
-.menu-snowman-host-overlay .smith-elf-talking__stage {
+.menu-snowman-host-overlay .smith-elf-talking__stage,
+.game-snowman-host-overlay .smith-elf-talking__stage {
   background: transparent;
 }
 
 .menu-smith-elf-overlay .smith-elf-talking__audio,
 .game-smith-elf-overlay .smith-elf-talking__audio,
-.menu-snowman-host-overlay .smith-elf-talking__audio {
+.menu-snowman-host-overlay .smith-elf-talking__audio,
+.game-snowman-host-overlay .smith-elf-talking__audio {
   display: none;
 }
 
 .menu-smith-elf-overlay__controls,
 .game-smith-elf-overlay__controls,
-.menu-snowman-host-overlay__controls {
+.menu-snowman-host-overlay__controls,
+.game-snowman-host-overlay__controls {
   flex: 0 0 auto;
   margin-top: 0.25rem;
   gap: 0.35rem;
@@ -488,7 +496,8 @@ body {
 
 .menu-smith-elf-overlay__controls .btn,
 .game-smith-elf-overlay__controls .btn,
-.menu-snowman-host-overlay__controls .btn {
+.menu-snowman-host-overlay__controls .btn,
+.game-snowman-host-overlay__controls .btn {
   font-size: 0.72rem;
   padding: 0.25rem 0.5rem;
 }
@@ -570,7 +579,8 @@ body {
 @media (max-width: 900px) {
   .menu-smith-elf-overlay,
   .game-smith-elf-overlay,
-  .menu-snowman-host-overlay {
+  .menu-snowman-host-overlay,
+  .game-snowman-host-overlay {
     width: clamp(110px, 28vw, 200px);
     top: clamp(3rem, 7vh, 3.75rem);
   }
@@ -583,7 +593,8 @@ body {
 
   .menu-smith-elf-overlay,
   .game-smith-elf-overlay,
-  .menu-snowman-host-overlay {
+  .menu-snowman-host-overlay,
+  .game-snowman-host-overlay {
     width: min(42vw, 180px);
     max-height: min(48vh, 360px);
   }
@@ -880,6 +891,77 @@ body {
   margin-bottom: 0.75rem;
 }
 
+.trivia-timer {
+  position: absolute;
+  top: clamp(0.75rem, 2vw, 1.25rem);
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: rgba(6, 28, 22, 0.92);
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.trivia-timer__value {
+  font-family: var(--font-subtitle);
+  font-weight: 800;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.trivia-timer__label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-top: 0.1rem;
+}
+
+.trivia-timer__ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 3px solid rgba(244, 193, 79, 0.45);
+  pointer-events: none;
+}
+
+.trivia-timer--urgent {
+  border-color: rgba(255, 120, 80, 0.85);
+  animation: trivia-timer-pulse 0.85s ease-in-out infinite;
+}
+
+.trivia-timer--urgent .trivia-timer__value {
+  color: #ffb89a;
+}
+
+.trivia-timer--done {
+  border-color: rgba(255, 255, 255, 0.25);
+  opacity: 0.85;
+}
+
+.trivia-timer--done .trivia-timer__value {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+@keyframes trivia-timer-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
 .pill {
   display: inline-block;
   padding: 0.35rem 0.7rem;
@@ -1011,11 +1093,18 @@ body {
   margin-top: 1.5rem;
 }
 
-.auction-card .trivia-q,
 .auction-hero--intro .trivia-q {
-  font-family: var(--font-heading);
-  font-size: clamp(2rem, 4.2vw, 3.25rem);
-  line-height: 1.2;
+  font-family: var(--font-subtitle);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+  line-height: 1.22;
+}
+
+.auction-card .trivia-q {
+  font-family: var(--font-subtitle);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3.2vw, 2.85rem);
+  line-height: 1.3;
 }
 
 .trivia-answer {
@@ -1083,8 +1172,6 @@ body {
   max-width: 20em;
   margin: 0 auto;
   text-align: center;
-  font-size: clamp(1.85rem, 3.8vw, 2.85rem);
-  line-height: 1.22;
 }
 
 .trivia-card--focus.auction-hero--intro .auction-start-btn {

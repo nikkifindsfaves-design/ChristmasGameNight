@@ -30,7 +30,8 @@ export function rhythmCaptured() {
   return tuneRecord.draftNotes.length > 0 && tuneRecord.holds.length >= tuneRecord.draftNotes.length;
 }
 
-function detachTuneRecordKeyHandler() {
+/** Drop spacebar listeners only (keeps `listening` / holds for re-renders). */
+export function detachTuneRecordKeyHandler() {
   if (tuneRecordKeyDownHandler) {
     window.removeEventListener("keydown", tuneRecordKeyDownHandler, true);
     tuneRecordKeyDownHandler = null;
