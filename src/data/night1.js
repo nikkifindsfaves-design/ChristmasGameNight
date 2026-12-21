@@ -3,7 +3,7 @@ import { SMITH_TUNE_SONGS } from "./tuneSongsSmith.js";
 
 export const night1 = {
   id: 1,
-  label: "The Smith Sleigh-Off",
+  label: "Sleigh-Off",
   jarCandy: "mms",
   tuneSongs: SMITH_TUNE_SONGS,
   triviaGameRules: [

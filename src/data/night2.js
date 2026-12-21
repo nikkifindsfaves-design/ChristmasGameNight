@@ -3,7 +3,7 @@ import { KUSTANBORTER_TUNE_SONGS } from "./tuneSongsKustanborter.js";
 
 export const night2 = {
   id: 2,
-  label: "The Kustanborter Kringle Klash",
+  label: "Kringle Klash",
   jarCandy: "mms",
   tuneSongs: KUSTANBORTER_TUNE_SONGS,
   pictionaryTeamCash: [
@@ -38,8 +38,8 @@ export const night2 = {
   trivia: [
     {
       question:
-        "In A Christmas Story, what \"major award\" does Ralphie's dad win?",
-      answer: "A leg lamp",
+        "In The Santa Clause, what's the name of Tim Allen's character?",
+      answer: "Scott Calvin",
     },
     {
       question: "Unscramble..\nGNIKTOCS",
@@ -47,38 +47,41 @@ export const night2 = {
     },
     {
       question:
-        "Which doll, sold with \"adoption papers,\" set off fights in stores in 1983?",
-      answer: "Cabbage Patch Kids",
+        "Which furry talking toy caused store stampedes in 1998?",
+      answer: "Furby",
     },
     {
-      question: "Which country started the Christmas tree tradition?",
-      answer: "Germany",
-    },
-    {
-      question: "In How the Grinch Stole Christmas, what's the name of the Grinch's dog?",
-      answer: "Max",
-    },
-    {
-      question: "Which robotic hamsters were 2009's hot Christmas gift?",
-      answer: "Zhu Zhu Pets",
+      question: "What spice gives eggnog its classic flavor?",
+      answer: "Nutmeg",
     },
     {
       question:
-        "Which candy's ad has two characters meet Santa, and both faint and say \"He does exist!\"?",
-      answer: "M&M's",
-    },
-    {
-      question: "In 1952, what became the first toy ever advertised on TV?",
-      answer: "Mr. Potato Head",
+        "In It's a Wonderful Life, what happens every time a bell rings?",
+      answer: "An angel gets its wings",
     },
     {
       question:
-        "Finish the line: \"Not a creature was stirring, not even a ___.\"",
-      answer: "Mouse",
+        "Which Toy Story space ranger toy sold out at Christmas 1995?",
+      answer: "Buzz Lightyear",
     },
     {
-      question: "In Home Alone, what do the burglars call themselves?",
-      answer: "The Wet Bandits",
+      question: "Which soft drink uses polar bears in its holiday ads?",
+      answer: "Coca-Cola",
+    },
+    {
+      question:
+        "Which spring toy, sold at Gimbels in 1945, was invented by accident by a naval engineer?",
+      answer: "Slinky",
+    },
+    {
+      question:
+        "Finish the line: \"...a little round belly, that shook when he laughed, like a bowlful of ___.\"",
+      answer: "Jelly",
+    },
+    {
+      question:
+        "In Jingle All the Way, what toy is Arnold Schwarzenegger desperate to buy?",
+      answer: "Turbo-Man",
     },
     {
       question: "Unscramble..\nHPRODLU",
@@ -86,21 +89,23 @@ export const night2 = {
     },
     {
       question:
-        "Which elf doll, sold with a book since 2005, keeps watch on kids for Santa?",
-      answer: "Elf on the Shelf",
+        "Which handheld digital pet, which you had to feed and clean up after, was a 1997 craze?",
+      answer: "Tamagotchi",
     },
     {
       question:
-        "In Miracle on 34th Street, which department store hires Kris Kringle as its Santa?",
-      answer: "Macy's",
+        "Which talking teddy bear read stories from cassette tapes in 1985?",
+      answer: "Teddy Ruxpin",
     },
     {
-      question: "Which \"action figure\" did Hasbro launch for boys in 1964?",
-      answer: "G.I. Joe",
+      question:
+        "Which Mattel doll, launched in 1959, was named after its creator's daughter?",
+      answer: "Barbie",
     },
     {
-      question: "What do Dutch children put out for Sinterklaas to fill?",
-      answer: "Their shoes",
+      question:
+        "What did people put on Christmas trees before electric lights?",
+      answer: "Candles",
     },
   ],
 };
