@@ -8,12 +8,14 @@ import * as homePage from "./pages/home.js";
 import * as playersPage from "./pages/players.js";
 import * as menuPage from "./pages/menu.js";
 import * as gameSettingsPage from "./pages/gameSettings.js";
+import * as howToPlayPage from "./pages/howToPlay.js";
 
 const eagerRoutes = {
   home: homePage,
   players: playersPage,
   menu: menuPage,
   gameSettings: gameSettingsPage,
+  howToPlay: howToPlayPage,
 };
 
 const lazyRoutes = {

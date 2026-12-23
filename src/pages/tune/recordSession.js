@@ -1,7 +1,7 @@
 import { parseNoteTokens } from "../../tuneNotes.js";
 import { requestRender } from "../../renderLoop.js";
 
-export const SHOW_TUNE_RECORDER = true;
+export const SHOW_TUNE_RECORDER = false;
 
 export const tuneRecord = {
   draftNotes: [],

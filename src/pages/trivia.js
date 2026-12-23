@@ -94,6 +94,9 @@ export function render() {
   const unscramble = isUnscrambleQuestion(q.question);
   const showAnswerPanel = triviaRevealed && !unscramble;
   const gameIntroWillPlay = !triviaRevealed && triviaGameIntroWillPlay(night);
+  const triviaScoringHint = triviaRevealed
+    ? `<p class="trivia-scoring-hint">On Christmas Cash, check whoever got it right, then tap ✓ for the next question.</p>`
+    : "";
 
   const root = el(`
     ${shell(
@@ -115,6 +118,7 @@ export function render() {
               ? ""
               : `<button type="button" class="btn btn--primary btn--reveal" data-action="reveal">Reveal answer</button>`
         }
+        ${triviaScoringHint}
       </section>
       ${gameSmithElfOverlayHtml()}
       ${gameSnowmanHostOverlayHtml()}

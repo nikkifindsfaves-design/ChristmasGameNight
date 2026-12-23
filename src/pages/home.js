@@ -5,6 +5,7 @@ import { getNightData, resetAllData, setNight } from "../state.js";
 import { setRoute } from "../router.js";
 import { NIGHT_BUTTON_IMAGES } from "../config/nights.js";
 import { el, escapeHtml } from "../ui/dom.js";
+import { showConfirmDialog } from "../ui/confirmDialog.js";
 import { shell } from "../ui/shell.js";
 
 export function render() {
@@ -33,6 +34,8 @@ export function render() {
         <p class="footer-note footer-note--home">
           <button type="button" class="link-btn" data-action="game-settings">Game settings</button>
           <span class="footer-note__sep" aria-hidden="true"> · </span>
+          <button type="button" class="link-btn" data-action="how-to-play">How to Play</button>
+          <span class="footer-note__sep" aria-hidden="true"> · </span>
           <button type="button" class="link-btn" data-action="reset-all">Reset all saved data</button>
         </p>
       </div>
@@ -51,14 +54,22 @@ export function render() {
       else setRoute({ name: "menu" });
     });
   });
+  root.querySelector("[data-action=how-to-play]")?.addEventListener("click", () => {
+    setRoute({ name: "howToPlay" });
+  });
   root.querySelector("[data-action=game-settings]")?.addEventListener("click", () => {
     setRoute({ name: "gameSettings" });
   });
-  root.querySelector("[data-action=reset-all]")?.addEventListener("click", () => {
-    if (confirm("Clear all player names, scores, and progress for both nights? Your recorded tunes are kept.")) {
-      resetAllData();
-      setRoute({ name: "home" });
-    }
+  root.querySelector("[data-action=reset-all]")?.addEventListener("click", async () => {
+    const ok = await showConfirmDialog(root, {
+      title: "Reset all saved data",
+      message: "Clear all player names, scores, and progress for both nights?",
+      cancelLabel: "Keep my data",
+      confirmLabel: "Clear everything",
+    });
+    if (!ok) return;
+    resetAllData();
+    setRoute({ name: "home" });
   });
   return root;
 }

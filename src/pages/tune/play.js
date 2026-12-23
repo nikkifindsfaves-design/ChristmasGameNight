@@ -21,7 +21,8 @@ import { teardownGameSnowmanHost } from "../../ui/gameSnowmanHost.js";
 import { resolveTuneClip } from "../../tuneClips.js";
 import { cashForNotesPlayed, playTuneRound, resumeTuneAudio } from "../../tuneAudio.js";
 import { TUNE_MAX_NOTES } from "../../tuneCueTimes.js";
-import { prepareTuneRecordForSong } from "./recordSession.js";
+import { bindTuneAnswerKey, tuneAnswerKeyButtonHtml } from "./answerKey.js";
+import { SHOW_TUNE_RECORDER, prepareTuneRecordForSong } from "./recordSession.js";
 
 function tuneWinnerSummary(night) {
   const pts = getTuneTeamPoints(night);
@@ -68,9 +69,7 @@ export function renderTunePlay() {
     ? `
       <section class="panel tune-play tune-play--setup">
         <h2 class="panel__title">Name That Tune — setup</h2>
-        <p class="lede">No songs in the list yet. Add each song to <strong>src/data/tuneSongsKustanborter.js</strong> with a title, hint, and <code>notes: []</code> if you only use recorded clips.</p>
-        <p class="muted">After songs are in the file, use <strong>Record piano clips</strong> to type pitches and tap the rhythm, same as Smith night.</p>
-        <button type="button" class="btn btn--primary btn--big" data-action="tune-record-go">Record piano clips</button>
+        <p class="lede">No songs in the list yet. Add each song to the tune songs data file for this night with a title, hint, and note pitches.</p>
         <div class="tune-play__footer">
           <button type="button" class="btn btn--ghost" data-action="tune-teams">Teams</button>
           <button type="button" class="btn btn--secondary" data-action="tune-menu">Game menu</button>
@@ -86,10 +85,13 @@ export function renderTunePlay() {
       </section>`
     : `
       <section class="panel tune-play tune-play--active">
-        <div class="tune-play__meta">
-          <span class="pill">Song ${songIndex + 1} of ${songs.length}</span>
-          <span class="pill pill--cash">Notes played: ${notesRevealed}</span>
-          <span class="pill pill--cash">Prize: ${notesRevealed ? formatCash(prize) : "—"} each</span>
+        <div class="tune-play__top">
+          <div class="tune-play__meta">
+            <span class="pill">Song ${songIndex + 1} of ${songs.length}</span>
+            <span class="pill pill--cash">Notes played: ${notesRevealed}</span>
+            <span class="pill pill--cash">Prize: ${notesRevealed ? formatCash(prize) : "—"} each</span>
+          </div>
+          ${tuneAnswerKeyButtonHtml()}
         </div>
         <div class="tune-hint">
           <span class="tune-hint__label">Hint</span>
@@ -134,9 +136,13 @@ export function renderTunePlay() {
           }
           <button type="button" class="btn btn--ghost tune-skip__btn" data-action="tune-skip">Skip song (no points)</button>
         </div>
-        <p class="tune-record-link">
+        ${
+          SHOW_TUNE_RECORDER
+            ? `<p class="tune-record-link">
           <button type="button" class="link-btn" data-action="tune-record-go">Record piano clips</button>
-        </p>
+        </p>`
+            : ""
+        }
         <div class="tune-play__footer">
           <button type="button" class="btn btn--ghost" data-action="tune-teams">Teams</button>
           <button type="button" class="btn btn--secondary" data-action="tune-menu">Game menu</button>
@@ -195,10 +201,12 @@ export function renderTunePlay() {
     await playTuneNotesOnce(notesRevealed);
   });
 
-  root.querySelector("[data-action=tune-record-go]")?.addEventListener("click", () => {
-    prepareTuneRecordForSong(songIndex);
-    setRoute({ name: "tune", step: "record" });
-  });
+  if (SHOW_TUNE_RECORDER) {
+    root.querySelector("[data-action=tune-record-go]")?.addEventListener("click", () => {
+      prepareTuneRecordForSong(songIndex);
+      setRoute({ name: "tune", step: "record" });
+    });
+  }
 
   const awardTuneWin = (team) => {
     if (!currentSong) return;
@@ -234,6 +242,8 @@ export function renderTunePlay() {
   root.querySelector("[data-action=tune-teams]")?.addEventListener("click", () => {
     setRoute({ name: "tune", step: "split" });
   });
+
+  bindTuneAnswerKey(root, songs);
 
   bindBack(root, () => setRoute({ name: "menu" }));
   return root;

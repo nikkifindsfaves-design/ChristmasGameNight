@@ -29,7 +29,7 @@ export function setInitialRoute(next) {
 }
 
 export function historyBack() {
-  if (route.name === "gameSettings") {
+  if (route.name === "gameSettings" || route.name === "howToPlay") {
     setRoute({ name: "home" });
   } else if (route.name === "players") {
     if (getState().night) setRoute({ name: "menu" });
