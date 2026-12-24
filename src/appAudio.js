@@ -12,6 +12,9 @@ export const TUNE_MASTER_GAIN = 8;
  */
 export const HOST_TTS_VOLUME = 0.72;
 
+/** Trivia countdown clip — source masters are hot; keep below host narration on the shared bus. */
+export const TRIVIA_CLIP_GAIN = 0.4;
+
 let audioCtx = null;
 let masterGain = null;
 const connectedMedia = new WeakSet();

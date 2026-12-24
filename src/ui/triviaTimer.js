@@ -1,4 +1,4 @@
-import { connectMediaElementToAppAudio, resumeAppAudio } from "../appAudio.js";
+import { TRIVIA_CLIP_GAIN, connectMediaElementToAppAudio, resumeAppAudio } from "../appAudio.js";
 
 export const TRIVIA_TIMER_SECONDS = 20;
 
@@ -54,7 +54,7 @@ async function startTriviaClipForQuestion(key, night) {
   if (!clipAudio) {
     clipAudio = new Audio(url);
     clipLoadedUrl = url;
-    connectMediaElementToAppAudio(clipAudio);
+    connectMediaElementToAppAudio(clipAudio, TRIVIA_CLIP_GAIN);
   } else {
     clipAudio.pause();
     clipAudio.currentTime = 0;
